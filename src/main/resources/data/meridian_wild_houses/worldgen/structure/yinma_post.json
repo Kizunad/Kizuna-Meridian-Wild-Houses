@@ -1,0 +1,181 @@
+{
+  "type": "meridian_wild_houses:station",
+  "biomes": "#meridian_wild_houses:has_structure/yinma_post",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:yinma_post",
+  "template": "meridian_wild_houses:yinma_post/station",
+  "houses": [
+    {
+      "id": "post_house",
+      "offset": [
+        44,
+        0,
+        1
+      ],
+      "size": [
+        21,
+        15,
+        17
+      ],
+      "entrance": [
+        54,
+        2,
+        14
+      ],
+      "facing": "south",
+      "door": true
+    },
+    {
+      "id": "stable",
+      "offset": [
+        15,
+        0,
+        2
+      ],
+      "size": [
+        22,
+        13,
+        16
+      ],
+      "entrance": [
+        32,
+        2,
+        13
+      ],
+      "facing": "south",
+      "door": true
+    },
+    {
+      "id": "smithy",
+      "offset": [
+        72,
+        0,
+        3
+      ],
+      "size": [
+        17,
+        15,
+        15
+      ],
+      "entrance": [
+        83,
+        2,
+        14
+      ],
+      "facing": "south",
+      "door": true
+    },
+    {
+      "id": "inn",
+      "offset": [
+        44,
+        0,
+        26
+      ],
+      "size": [
+        21,
+        18,
+        21
+      ],
+      "entrance": [
+        51,
+        2,
+        31
+      ],
+      "facing": "north",
+      "door": true
+    },
+    {
+      "id": "tea_stall",
+      "offset": [
+        18,
+        0,
+        26
+      ],
+      "size": [
+        19,
+        14,
+        15
+      ],
+      "entrance": [
+        27,
+        1,
+        26
+      ],
+      "facing": "north",
+      "door": false
+    },
+    {
+      "id": "general_store",
+      "offset": [
+        72,
+        0,
+        26
+      ],
+      "size": [
+        16,
+        12,
+        15
+      ],
+      "entrance": [
+        80,
+        2,
+        30
+      ],
+      "facing": "north",
+      "door": true
+    },
+    {
+      "id": "stele_watch",
+      "offset": [
+        4,
+        0,
+        26
+      ],
+      "size": [
+        11,
+        11,
+        11
+      ],
+      "entrance": [
+        9,
+        1,
+        26
+      ],
+      "facing": "north",
+      "door": false
+    },
+    {
+      "id": "well",
+      "offset": [
+        91,
+        0,
+        26
+      ],
+      "size": [
+        9,
+        9,
+        9
+      ],
+      "entrance": [
+        95,
+        1,
+        26
+      ],
+      "facing": "north",
+      "door": false
+    }
+  ],
+  "max_slope": 18,
+  "max_water_samples": 6,
+  "clearance_chunks": 5,
+  "village_route": {
+    "max_offset_chunks": 10,
+    "max_length_chunks": 48,
+    "min_village_distance_chunks": 9,
+    "off_route_chance": 0.7
+  },
+  "village_clearance_chunks": 9
+}

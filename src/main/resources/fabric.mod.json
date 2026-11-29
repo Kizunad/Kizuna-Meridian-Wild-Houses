@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_wild_houses",
+  "version": "${version}",
+  "name": "经脉 - 野外房屋结构",
+  "contact": {
+    "homepage": "https://github.com/Kizunad/Kizuna-Meridian-Wild-Houses",
+    "sources": "https://github.com/Kizunad/Kizuna-Meridian-Wild-Houses",
+    "issues": "https://github.com/Kizunad/Kizuna-Meridian-Wild-Houses/issues"
+  },
+  "description": "Wilderness hamlets and a roadside post station, with a registry of where each settlement and house stands.\n荒野里的柴家村、官道边的饮马驿站，以及聚落与各屋位置的登记查询。",
+  "authors": [
+    "Kizunad"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "environment": "*",
+  "depends": {
+    "java": ">=25",
+    "minecraft": "26.2",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*"
+  },
+  "entrypoints": {
+    "main": [
+      "dev.kizuna.meridian.wildhouses.WildHousesMod"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_wild_houses_gametest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.kizuna.meridian.wildhouses.SettlementGameTest",
+      "dev.kizuna.meridian.wildhouses.SettlementSurveyGameTest"
+    ]
+  },
+  "depends": {
+    "meridian_wild_houses": "*"
+  }
+}

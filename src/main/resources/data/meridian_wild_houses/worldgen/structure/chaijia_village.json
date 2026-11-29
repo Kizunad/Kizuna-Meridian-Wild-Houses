@@ -1,0 +1,77 @@
+{
+  "type": "meridian_wild_houses:hamlet",
+  "biomes": "#meridian_wild_houses:has_structure/chaijia_village",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "settlement": "meridian_wild_houses:chaijia_village",
+  "houses": [
+    {
+      "id": "house1",
+      "template": "meridian_wild_houses:chaijia_village/house1",
+      "entrance": [
+        6,
+        1,
+        11
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "house2",
+      "template": "meridian_wild_houses:chaijia_village/house2",
+      "entrance": [
+        10,
+        1,
+        22
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "house3",
+      "template": "meridian_wild_houses:chaijia_village/house3",
+      "entrance": [
+        3,
+        2,
+        8
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "house4",
+      "template": "meridian_wild_houses:chaijia_village/house4",
+      "entrance": [
+        6,
+        1,
+        6
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "house5",
+      "template": "meridian_wild_houses:chaijia_village/house5",
+      "entrance": [
+        7,
+        2,
+        3
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "house6",
+      "template": "meridian_wild_houses:chaijia_village/house6",
+      "entrance": [
+        4,
+        1,
+        6
+      ],
+      "facing": "west"
+    }
+  ],
+  "min_houses": 3,
+  "max_houses": 6,
+  "max_slope": 4,
+  "radius": 28,
+  "gap": 4,
+  "attempts": 24,
+  "clearance_chunks": 4,
+  "village_clearance_chunks": 8
+}

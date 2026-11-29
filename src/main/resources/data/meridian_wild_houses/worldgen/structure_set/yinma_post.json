@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "meridian_wild_houses:yinma_post",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 12,
+    "salt": 1129260602
+  }
+}

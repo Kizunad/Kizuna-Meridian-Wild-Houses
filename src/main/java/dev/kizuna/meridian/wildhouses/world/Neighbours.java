@@ -1,0 +1,187 @@
+package dev.kizuna.meridian.wildhouses.world;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+
+/**
+ * 起点阶段看邻居：别的结构这时多半还没生成，只能按各结构集的散布规律推算它们的候选起点，再核对频率和那里的群系。
+ * 推算偏保守（不看对方自己的地形条件），宁可少放一座，也不压到别的结构上。
+ */
+final class Neighbours {
+    /** 这些阶段的结构在地下或不占地表，不算邻居。 */
+    private static final Set<GenerationStep.Decoration> BELOW = EnumSet.of(GenerationStep.Decoration.RAW_GENERATION,
+            GenerationStep.Decoration.UNDERGROUND_STRUCTURES, GenerationStep.Decoration.STRONGHOLDS,
+            GenerationStep.Decoration.UNDERGROUND_ORES, GenerationStep.Decoration.UNDERGROUND_DECORATION,
+            GenerationStep.Decoration.FLUID_SPRINGS);
+    private static final ResourceKey<StructureSet> VILLAGES = ResourceKey.create(Registries.STRUCTURE_SET,
+            Identifier.withDefaultNamespace("villages"));
+
+    private Neighbours() {}
+
+    /**
+     * 驿站最好落在两座村子之间的路上：离两座村子都至少 minVillageDistance 个区块，两村相距不超过 maxLength，
+     * 驿站到两村连线的距离不超过 maxOffset，且落在两村之间（不在延长线上）。单位都是区块。
+     * 不在路上的候选点按 offRouteChance 的几率照样放，免得驿站稀少到一张图上难得见到一座。
+     */
+    record Route(int maxOffset, int maxLength, int minVillageDistance, float offRouteChance) {
+        static final Codec<Route> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 64).fieldOf("max_offset_chunks").forGetter(Route::maxOffset),
+                Codec.intRange(1, 128).fieldOf("max_length_chunks").forGetter(Route::maxLength),
+                Codec.intRange(0, 64).fieldOf("min_village_distance_chunks").forGetter(Route::minVillageDistance),
+                Codec.floatRange(0, 1).optionalFieldOf("off_route_chance", 0f).forGetter(Route::offRouteChance)
+        ).apply(instance, Route::new));
+    }
+
+    /**
+     * 区块中心的地表群系是否在本结构的群系表里。原版在起点算出后才查群系，这里先查一遍，
+     * 省掉群系不对的区块上整套地形取样；判定和原版对生成位置的那次检查用同一个谓词。
+     */
+    static boolean biomeAtCenter(Structure.GenerationContext context) {
+        ChunkPos chunk = context.chunkPos();
+        int x = chunk.getMiddleBlockX();
+        int z = chunk.getMiddleBlockZ();
+        int y = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
+                context.heightAccessor(), context.randomState());
+        return context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
+                QuartPos.fromBlock(z), context.randomState().sampler()));
+    }
+
+    /**
+     * radius 个区块内没有别的地表结构的候选起点，villageRadius 个区块内没有村庄的候选起点。self 所在的结构集也算（同种聚落彼此也不挨着）。
+     * 村庄单列半径：原版村庄从起点往外最远约五个区块，比别的地表结构大得多。只认群系长得出村庄的候选点，
+     * 不像原版 exclusion_zone 那样连海上、山上的空候选也一并避开（那样会白白丢掉四分之一的位置）。
+     */
+    static boolean clear(Structure.GenerationContext context, Structure self, int radius, int villageRadius) {
+        ChunkPos here = context.chunkPos();
+        Registry<StructureSet> sets = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        for (Map.Entry<ResourceKey<StructureSet>, StructureSet> entry : sets.entrySet()) {
+            StructureSet set = entry.getValue();
+            if (!(set.placement() instanceof RandomSpreadStructurePlacement spread) || !onSurface(set)) {
+                continue;
+            }
+            int reach = entry.getKey().equals(VILLAGES) ? villageRadius : radius;
+            if (reach <= 0) {
+                continue;
+            }
+            for (ChunkPos start : candidates(context, spread, here, reach)) {
+                if (start.equals(here) && contains(set, self)) {
+                    continue;
+                }
+                if (chebyshev(start, here) <= reach && biomeFits(context, set, start)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** 按 route 判断本区块是否在两座村子之间的路上。没有原版村庄结构集（被数据包删掉）时视为不在路上。 */
+    static boolean onVillageRoute(Structure.GenerationContext context, Route route) {
+        Registry<StructureSet> sets = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        StructureSet villages = sets.getValue(VILLAGES);
+        if (villages == null || !(villages.placement() instanceof RandomSpreadStructurePlacement spread)) {
+            return false;
+        }
+        ChunkPos here = context.chunkPos();
+        List<ChunkPos> found = new ArrayList<>();
+        for (ChunkPos start : candidates(context, spread, here, route.maxLength())) {
+            if (chebyshev(start, here) <= route.maxLength() && biomeFits(context, villages, start)) {
+                found.add(start);
+            }
+        }
+        for (int a = 0; a < found.size(); a++) {
+            for (int b = a + 1; b < found.size(); b++) {
+                if (between(here, found.get(a), found.get(b), route)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    static boolean between(ChunkPos here, ChunkPos a, ChunkPos b, Route route) {
+        double abX = b.x() - a.x();
+        double abZ = b.z() - a.z();
+        double length = Math.sqrt(abX * abX + abZ * abZ);
+        if (length == 0 || length > route.maxLength()) {
+            return false;
+        }
+        if (distance(here, a) < route.minVillageDistance() || distance(here, b) < route.minVillageDistance()) {
+            return false;
+        }
+        double t = ((here.x() - a.x()) * abX + (here.z() - a.z()) * abZ) / (length * length);
+        if (t <= 0 || t >= 1) {
+            return false;
+        }
+        double offX = a.x() + t * abX - here.x();
+        double offZ = a.z() + t * abZ - here.z();
+        return Math.sqrt(offX * offX + offZ * offZ) <= route.maxOffset();
+    }
+
+    /** 覆盖 here 周围 radius 区块的各散布格里，通过了频率筛的候选起点。 */
+    private static List<ChunkPos> candidates(Structure.GenerationContext context, RandomSpreadStructurePlacement spread,
+                                             ChunkPos here, int radius) {
+        List<ChunkPos> result = new ArrayList<>();
+        int spacing = spread.spacing();
+        int fromX = Math.floorDiv(here.x() - radius, spacing);
+        int toX = Math.floorDiv(here.x() + radius, spacing);
+        int fromZ = Math.floorDiv(here.z() - radius, spacing);
+        int toZ = Math.floorDiv(here.z() + radius, spacing);
+        for (int regionX = fromX; regionX <= toX; regionX++) {
+            for (int regionZ = fromZ; regionZ <= toZ; regionZ++) {
+                ChunkPos start = spread.getPotentialStructureChunk(context.seed(), regionX * spacing, regionZ * spacing);
+                if (spread.applyAdditionalChunkRestrictions(start.x(), start.z(), context.seed())) {
+                    result.add(start);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static boolean onSurface(StructureSet set) {
+        return set.structures().stream().anyMatch(entry -> !BELOW.contains(entry.structure().value().step()));
+    }
+
+    private static boolean contains(StructureSet set, Structure structure) {
+        return set.structures().stream().anyMatch(entry -> entry.structure().value() == structure);
+    }
+
+    /** 候选起点那里的地表群系能长出集里任一种结构。 */
+    private static boolean biomeFits(Structure.GenerationContext context, StructureSet set, ChunkPos start) {
+        int x = start.getMiddleBlockX();
+        int z = start.getMiddleBlockZ();
+        int y = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
+                context.heightAccessor(), context.randomState());
+        Holder<Biome> biome = context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
+                QuartPos.fromBlock(z), context.randomState().sampler());
+        return set.structures().stream().anyMatch(entry -> entry.structure().value().biomes().contains(biome));
+    }
+
+    private static int chebyshev(ChunkPos a, ChunkPos b) {
+        return Math.max(Math.abs(a.x() - b.x()), Math.abs(a.z() - b.z()));
+    }
+
+    private static double distance(ChunkPos a, ChunkPos b) {
+        double dx = a.x() - b.x();
+        double dz = a.z() - b.z();
+        return Math.sqrt(dx * dx + dz * dz);
+    }
+}

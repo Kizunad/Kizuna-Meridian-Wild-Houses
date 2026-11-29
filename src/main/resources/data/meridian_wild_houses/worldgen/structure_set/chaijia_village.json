@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "meridian_wild_houses:chaijia_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 14,
+    "salt": 1129260601,
+    "frequency": 0.9
+  }
+}
