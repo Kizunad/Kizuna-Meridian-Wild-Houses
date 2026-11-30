@@ -9,6 +9,7 @@
     "issues": "https://github.com/Kizunad/Kizuna-Meridian-Wild-Houses/issues"
   },
   "description": "Wilderness hamlets and a roadside post station, with a registry of where each settlement and house stands.\n荒野里的柴家村、官道边的饮马驿站，以及聚落与各屋位置的登记查询。",
+  "icon": "assets/meridian_wild_houses/icon.png",
   "authors": [
     "Kizunad"
   ],
