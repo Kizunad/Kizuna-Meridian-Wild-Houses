@@ -165,6 +165,10 @@ public class TemplateCatalogTest {
             for (Path file : files.filter(Files::isRegularFile).toList()) {
                 String name = file.toString().toLowerCase();
                 assertFalse("文件名里还有 niu：" + file, name.contains("niu"));
+                if (name.endsWith(".png")) {
+                    // 图标等图片不是文字内容，只查文件名。
+                    continue;
+                }
                 String content = file.toString().endsWith(".nbt")
                         ? NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).toString()
                         : Files.readString(file);
