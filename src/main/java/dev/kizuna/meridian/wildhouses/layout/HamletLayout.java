@@ -39,10 +39,16 @@ public final class HamletLayout {
      * @param radius   屋子中心离村心的最远距离
      * @param gap      屋与屋、屋与村心晒场之间至少空出的格数
      * @param attempts 每间屋试放的次数
+     * @param overgrownPercent 门前几格以外，土路格被荒草盖掉的几率（百分比）
+     * @param exitTrail 出村小路伸出村子半径之外的长度
+     * @param exitFadePercent 出村小路走到尽头时，在荒草几率上再加的断续几率（百分比，沿路线性增加）
      */
-    public record Settings(int minHouses, int maxHouses, int maxSlope, int radius, int gap, int attempts) {
+    public record Settings(int minHouses, int maxHouses, int maxSlope, int radius, int gap, int attempts,
+                           int overgrownPercent, int exitTrail, int exitFadePercent) {
         public Settings {
-            if (minHouses < 1 || maxHouses < minHouses || maxSlope < 0 || radius < 1 || gap < 0 || attempts < 1) {
+            if (minHouses < 1 || maxHouses < minHouses || maxSlope < 0 || radius < 1 || gap < 0 || attempts < 1
+                    || overgrownPercent < 0 || overgrownPercent > 100 || exitTrail < 0
+                    || exitFadePercent < 0 || exitFadePercent > 100) {
                 throw new IllegalArgumentException("荒村布局参数无效");
             }
         }
@@ -102,12 +108,8 @@ public final class HamletLayout {
 
     /** 村心晒场的半宽：3×3 的一片夯土。 */
     static final int PLAZA = 1;
-    /** 门前几格土路不让荒草盖掉，保证每间屋都接得上路。 */
+    /** 门前几格土路不让荒草盖掉，保证每间屋都接得上路。这是连通保证，不是几率。 */
     static final int KEPT_FRONT = 3;
-    /** 荒草盖掉土路格的概率（百分比）。 */
-    static final int OVERGROWN_PERCENT = 15;
-    /** 出村小路伸出村子半径之外的长度。 */
-    static final int EXIT_TRAIL = 10;
 
     public static Optional<Plan> plan(List<Candidate> candidates, Settings settings, Terrain terrain, Dice dice,
                                       int centerX, int centerZ) {
@@ -277,17 +279,17 @@ public final class HamletLayout {
                 keep(cell, placed, terrain, cells);
             }
             for (Cell cell : route) {
-                if (dice.roll(100) >= OVERGROWN_PERCENT) {
+                if (dice.roll(100) >= settings.overgrownPercent()) {
                     keep(cell, placed, terrain, cells);
                 }
             }
         }
         // 一条出村小路朝随机方向伸出去，越往外越断续，像被人走淡了。
         Side out = Side.values()[dice.roll(4)];
-        int length = settings.radius() + EXIT_TRAIL;
+        int length = settings.radius() + settings.exitTrail();
         for (int step = PLAZA + 1; step <= length; step++) {
             Cell cell = new Cell(centerX + out.dx * step, centerZ + out.dz * step);
-            int fade = OVERGROWN_PERCENT + 60 * step / length;
+            int fade = settings.overgrownPercent() + settings.exitFadePercent() * step / length;
             if (dice.roll(100) >= fade) {
                 keep(cell, placed, terrain, cells);
             }

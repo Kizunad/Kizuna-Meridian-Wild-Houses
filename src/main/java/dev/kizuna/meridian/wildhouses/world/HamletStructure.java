@@ -43,6 +43,9 @@ public final class HamletStructure extends Structure implements WildStructure {
             Codec.intRange(8, 96).optionalFieldOf("radius", 28).forGetter(structure -> structure.layout.radius()),
             Codec.intRange(0, 16).optionalFieldOf("gap", 4).forGetter(structure -> structure.layout.gap()),
             Codec.intRange(1, 128).optionalFieldOf("attempts", 24).forGetter(structure -> structure.layout.attempts()),
+            Codec.intRange(0, 100).fieldOf("overgrown_percent").forGetter(structure -> structure.layout.overgrownPercent()),
+            Codec.intRange(0, 64).fieldOf("exit_trail").forGetter(structure -> structure.layout.exitTrail()),
+            Codec.intRange(0, 100).fieldOf("exit_trail_fade_percent").forGetter(structure -> structure.layout.exitFadePercent()),
             Codec.intRange(0, 16).optionalFieldOf("clearance_chunks", 4).forGetter(structure -> structure.clearance),
             Codec.intRange(0, 32).optionalFieldOf("village_clearance_chunks", 8).forGetter(structure -> structure.villageClearance)
     ).apply(instance, HamletStructure::new));
@@ -55,11 +58,13 @@ public final class HamletStructure extends Structure implements WildStructure {
     private final Map<String, HouseSpec> byId;
 
     public HamletStructure(StructureSettings settings, Identifier settlement, List<HouseSpec> houses, int minHouses, int maxHouses,
-                           int maxSlope, int radius, int gap, int attempts, int clearance, int villageClearance) {
+                           int maxSlope, int radius, int gap, int attempts, int overgrownPercent, int exitTrail,
+                           int exitFadePercent, int clearance, int villageClearance) {
         super(settings);
         this.settlement = settlement;
         this.houses = List.copyOf(houses);
-        this.layout = new HamletLayout.Settings(minHouses, maxHouses, maxSlope, radius, gap, attempts);
+        this.layout = new HamletLayout.Settings(minHouses, maxHouses, maxSlope, radius, gap, attempts,
+                overgrownPercent, exitTrail, exitFadePercent);
         this.clearance = clearance;
         this.villageClearance = villageClearance;
         this.byId = this.houses.stream().collect(Collectors.toUnmodifiableMap(HouseSpec::id, Function.identity()));

@@ -72,6 +72,9 @@
   "radius": 28,
   "gap": 4,
   "attempts": 24,
+  "overgrown_percent": 15,
+  "exit_trail": 10,
+  "exit_trail_fade_percent": 60,
   "clearance_chunks": 4,
   "village_clearance_chunks": 8
 }

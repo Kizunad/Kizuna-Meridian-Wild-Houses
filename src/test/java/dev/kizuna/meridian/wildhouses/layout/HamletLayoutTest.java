@@ -30,7 +30,7 @@ public class HamletLayoutTest {
             new Candidate("house4", 16, 17, 6, 6, NORTH),
             new Candidate("house5", 19, 19, 7, 3, NORTH),
             new Candidate("house6", 15, 18, 4, 6, WEST));
-    static final Settings SETTINGS = new Settings(3, 6, 4, 28, 4, 24);
+    static final Settings SETTINGS = new Settings(3, 6, 4, 28, 4, 24, 15, 10, 60);
     static final int CX = 1000;
     static final int CZ = -2000;
 
@@ -90,6 +90,45 @@ public class HamletLayoutTest {
             }
         }
         assertTrue("平地上排不出荒村的种子太多：" + planned, planned >= 290);
+    }
+
+    @Test
+    public void overgrowthAndExitTrailComeFromSettings() {
+        // 荒草几率为零、小路不断续：出村小路一直铺到 radius + exit_trail 那一格。
+        int longTrail = 20;
+        Settings bare = new Settings(3, 6, 4, 28, 4, 24, 0, longTrail, 0);
+        Settings overgrown = new Settings(3, 6, 4, 28, 4, 24, 100, longTrail, 0);
+        int reach = bare.radius() + longTrail;
+        for (long seed = 0; seed < 30; seed++) {
+            Optional<Plan> kept = HamletLayout.plan(HOUSES, bare, FLAT, new Random(seed)::nextInt, CX, CZ);
+            if (kept.isEmpty()) {
+                continue;
+            }
+            Set<Cell> path = new HashSet<>(kept.get().path());
+            boolean trailEnd = false;
+            for (HamletLayout.Side side : HamletLayout.Side.values()) {
+                trailEnd |= path.contains(new Cell(CX + side.dx * reach, CZ + side.dz * reach));
+            }
+            assertTrue("出村小路没铺到 radius + exit_trail seed=" + seed, trailEnd);
+
+            // 荒草几率百分之百：除了晒场和门前保住的几格，土路全被盖掉。
+            Plan grown = HamletLayout.plan(HOUSES, overgrown, FLAT, new Random(seed)::nextInt, CX, CZ).orElseThrow();
+            Set<Cell> allowed = new HashSet<>();
+            for (int x = CX - HamletLayout.PLAZA; x <= CX + HamletLayout.PLAZA; x++) {
+                for (int z = CZ - HamletLayout.PLAZA; z <= CZ + HamletLayout.PLAZA; z++) {
+                    allowed.add(new Cell(x, z));
+                }
+            }
+            for (Placement house : grown.houses()) {
+                Cell step = house.doorstep();
+                for (int index = 0; index < HamletLayout.KEPT_FRONT; index++) {
+                    allowed.add(new Cell(step.x() + house.facing().dx * index, step.z() + house.facing().dz * index));
+                }
+            }
+            for (Cell cell : grown.path()) {
+                assertTrue("荒草几率 100% 仍留下土路格 " + cell + " seed=" + seed, allowed.contains(cell));
+            }
+        }
     }
 
     @Test

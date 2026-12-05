@@ -113,6 +113,18 @@ public class TemplateCatalogTest {
     }
 
     @Test
+    public void chaijiaPathChancesLiveInStructureJson() throws IOException {
+        // 本仓约定：生成几率写在 worldgen JSON，不在代码里写死。
+        JsonObject structure = json("worldgen/structure/chaijia_village.json");
+        for (String field : new String[] {"overgrown_percent", "exit_trail", "exit_trail_fade_percent"}) {
+            assertTrue("柴家村结构 JSON 缺 " + field, structure.has(field));
+        }
+        assertEquals(15, structure.get("overgrown_percent").getAsInt());
+        assertEquals(10, structure.get("exit_trail").getAsInt());
+        assertEquals(60, structure.get("exit_trail_fade_percent").getAsInt());
+    }
+
+    @Test
     public void stationHousesMatchTheirSingleTemplatesAndEntrances() throws IOException {
         JsonObject structure = json("worldgen/structure/yinma_post.json");
         Template station = template("yinma_post/station");
