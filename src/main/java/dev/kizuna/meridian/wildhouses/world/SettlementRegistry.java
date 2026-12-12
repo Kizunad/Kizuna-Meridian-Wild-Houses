@@ -61,6 +61,7 @@ public final class SettlementRegistry extends SavedData {
     private static void recordAndTidy(ServerLevel level, WildSettlement settlement) {
         if (of(level).record(settlement)) {
             ForeignLeaves.queueSettlement(level, settlement);
+            SettlementGroundwork.waitFor(level, settlement);
         }
     }
 

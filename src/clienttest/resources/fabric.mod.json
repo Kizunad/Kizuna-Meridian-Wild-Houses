@@ -5,7 +5,8 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "dev.kizuna.meridian.wildhouses.SettlementScenes"
+      "dev.kizuna.meridian.wildhouses.SettlementScenes",
+      "dev.kizuna.meridian.wildhouses.BuildgenSurvey"
     ]
   },
   "depends": {

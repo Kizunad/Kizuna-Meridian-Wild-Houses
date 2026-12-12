@@ -75,6 +75,11 @@ loom {
             runDir providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest')
             vmArg '-Dfabric.client.gametest'
             vmArg '-Dfabric.client.gametest.modid=meridian_wild_houses_clienttest'
+            // 建筑落地摸底：-PwildBuildgen=种子,种子,… 时 BuildgenSurvey 才真跑，-PwildBuildgenLabel 是报告名。
+            if (providers.gradleProperty('wildBuildgen').isPresent()) {
+                vmArg "-Dmeridian.wildhouses.buildgen=${providers.gradleProperty('wildBuildgen').get()}"
+                vmArg "-Dmeridian.wildhouses.buildgen.label=${providers.gradleProperty('wildBuildgenLabel').getOrElse('run')}"
+            }
             programArgs '--width', '1280', '--height', '720'
         }
     }
@@ -84,6 +89,6 @@ tasks.named('runClientGametest') {
     doFirst {
         def directory = file(providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest'))
         directory.mkdirs()
-        new File(directory, 'options.txt').text = 'onboardAccessibility:false\nlang:zh_cn\n'
+        new File(directory, 'options.txt').text = 'onboardAccessibility:false\nlang:zh_cn\nrenderDistance:8\nsimulationDistance:5\n'
     }
 }

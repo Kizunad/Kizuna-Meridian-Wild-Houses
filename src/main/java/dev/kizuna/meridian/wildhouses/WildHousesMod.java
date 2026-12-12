@@ -5,11 +5,14 @@ import dev.kizuna.meridian.wildhouses.world.ForeignLeaves;
 import dev.kizuna.meridian.wildhouses.world.HamletStructure;
 import dev.kizuna.meridian.wildhouses.world.HousePiece;
 import dev.kizuna.meridian.wildhouses.world.PathPiece;
+import dev.kizuna.meridian.wildhouses.world.SettlementGroundwork;
 import dev.kizuna.meridian.wildhouses.world.SettlementRegistry;
 import dev.kizuna.meridian.wildhouses.world.StationStructure;
+import dev.kizuna.meridian.wildhouses.world.TemplatePreload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,14 +41,25 @@ public final class WildHousesMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        TemplatePreload.register();
         // 起点区块载入时补登，防止生成后、主线程登记前关服漏记；新生成的区块顺带清掉邻区块的树伸进聚落的野树叶。
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
             SettlementRegistry.recordLoaded(level, chunk.getAllStarts());
             if (generated) {
                 ForeignLeaves.queue(level, chunk.getPos());
             }
+            SettlementGroundwork.chunkLoaded(level, chunk.getPos());
         });
         ServerTickEvents.END_LEVEL_TICK.register(ForeignLeaves::drain);
+        // 聚落整片区块都载入后，按时间限清整树、整出口平地和边上接坡（世界生成时一个区块够不着邻区块）。
+        ServerTickEvents.END_SERVER_TICK.register(SettlementGroundwork::tick);
+        // 整地设置开服时读好，别让头一刻整地去读资源文件。
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            dev.kizuna.meridian.wildhouses.world.GroundSettings.current();
+            // 整地要走的类在后台先定义好，主线程开工时不再头一回载类。
+            dev.kizuna.meridian.wildhouses.world.ClassWarmup.start();
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> SettlementGroundwork.clear());
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> WildHousesCommand.register(dispatcher));
     }
 }

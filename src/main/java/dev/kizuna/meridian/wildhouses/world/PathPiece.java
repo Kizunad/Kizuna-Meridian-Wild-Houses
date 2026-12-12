@@ -84,6 +84,7 @@ public final class PathPiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
+        long began = System.nanoTime();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int index = 0; index < cellCount(); index++) {
             int x = cellX(index);
@@ -110,6 +111,7 @@ public final class PathPiece extends StructurePiece {
                 break;
             }
         }
+        PlacementClock.record("path", System.nanoTime() - began);
     }
 
     /** 26.2 的 {@code #dirt} 只剩泥土、砂土、缠根泥土，草方块等归 {@code #grass_blocks}；两者连同苔藓、泥巴都在地表基质标签里。 */

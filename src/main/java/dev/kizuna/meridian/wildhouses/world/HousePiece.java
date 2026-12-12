@@ -27,8 +27,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * 模板自带的空气再把占地里高出地基的土和树清掉，这就是「自由平整」。方块实体照模板原样放。
  */
 public final class HousePiece extends TemplateStructurePiece {
-    /** 地基往下最多填这么深，再深的悬空处（崖边、深坑）不硬填。 */
-    static final int MAX_FILL = 24;
     private final String house;
     private final Rotation rotation;
 
@@ -91,11 +89,22 @@ public final class HousePiece extends TemplateStructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
+        long began = System.nanoTime();
         fillFoundation(level, chunkBB);
+        long filled = System.nanoTime();
         super.postProcess(level, structureManager, generator, random, chunkBB, chunkPos, referencePos);
+        long placed = System.nanoTime();
+        underpin(level, chunkBB);
+        PlacementClock.record(clockKind() + ".foundation", filled - began + System.nanoTime() - placed);
+        PlacementClock.record(clockKind() + ".template", placed - filled);
     }
 
-    /** 占地每一列：地基那层若是空的先铺草皮（模板在那格有方块会盖掉），往下把空洞填成泥土。 */
+    /** 耗时账里的类别：驿站整座，或荒村的一间屋。 */
+    private String clockKind() {
+        return StationStructure.PIECE.equals(house) ? "station" : "house";
+    }
+
+    /** 占地每一列：地基那层若是空的先铺草皮（模板在那格有方块会盖掉），往下把空洞填成和底下实地一样的土石。 */
     private void fillFoundation(WorldGenLevel level, BoundingBox chunkBB) {
         int baseY = templatePosition.getY();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -109,15 +118,64 @@ public final class HousePiece extends TemplateStructurePiece {
                 if (fillable(level.getBlockState(pos))) {
                     level.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
                 }
-                for (int depth = 1; depth <= MAX_FILL; depth++) {
-                    pos.set(x, baseY - depth, z);
-                    if (pos.getY() <= level.getMinY() || !fillable(level.getBlockState(pos))) {
-                        break;
-                    }
-                    level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 2);
-                }
+                fillDown(level, pos, x, baseY - 1, z);
             }
         }
+    }
+
+    /**
+     * 模板落下以后再补一遍：模板地面层那一格是空气（模板自带的空气盖掉了先铺的草皮），上面一格却有实心方块（台阶、门槛、地板），
+     * 这一列从地面层往下填到实地，不让屋子踩在空里。
+     */
+    private void underpin(WorldGenLevel level, BoundingBox chunkBB) {
+        int baseY = templatePosition.getY();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
+        int fromX = Math.max(boundingBox.minX(), chunkBB.minX());
+        int toX = Math.min(boundingBox.maxX(), chunkBB.maxX());
+        int fromZ = Math.max(boundingBox.minZ(), chunkBB.minZ());
+        int toZ = Math.min(boundingBox.maxZ(), chunkBB.maxZ());
+        for (int x = fromX; x <= toX; x++) {
+            for (int z = fromZ; z <= toZ; z++) {
+                BlockState floor = level.getBlockState(pos.set(x, baseY, z));
+                if (!fillable(floor)) {
+                    continue;
+                }
+                above.set(x, baseY + 1, z);
+                if (level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
+                    continue;
+                }
+                fillDown(level, pos, x, baseY, z);
+            }
+        }
+    }
+
+    /**
+     * 从 top 往下把可替换的格子填实，最多 {@link GroundSettings#maxFill} 格。先往下找到实地，用实地同类的土石填
+     * （露石头的填石头、沙地填沙，草皮、菌丝底下一律填泥土），找不到实地就填泥土。
+     */
+    private static void fillDown(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int top, int z) {
+        int maxFill = GroundSettings.current().maxFill();
+        int bottom = top;
+        while (top - bottom < maxFill && bottom > level.getMinY() && fillable(level.getBlockState(pos.set(x, bottom, z)))) {
+            bottom--;
+        }
+        if (bottom == top && !fillable(level.getBlockState(pos.set(x, top, z)))) {
+            return;
+        }
+        BlockState soil = soil(level.getBlockState(pos.set(x, bottom, z)));
+        for (int y = top; y > bottom; y--) {
+            level.setBlock(pos.set(x, y, z), soil, 2);
+        }
+    }
+
+    /** 填地基用的土石：和底下的实地一样；草皮、菌丝、灰化土这类地皮、看不出来的都用泥土。 */
+    static BlockState soil(BlockState below) {
+        if (below.is(BlockTags.BASE_STONE_OVERWORLD) || below.is(BlockTags.SAND) || below.is(Blocks.GRAVEL)
+                || below.is(BlockTags.TERRACOTTA) || below.is(Blocks.DIRT) || below.is(Blocks.COARSE_DIRT)) {
+            return below.getBlock().defaultBlockState();
+        }
+        return Blocks.DIRT.defaultBlockState();
     }
 
     /** 空气、液体、草花雪层这类可直接替换的方块，以及树叶。 */

@@ -1,0 +1,7 @@
+{
+  "foundation": {"max_depth": 24},
+  "trees": {"margin": 5},
+  "door": {"apron_depth": 3, "apron_half_width": 1},
+  "edge": {"blend": 2, "cliff": 8},
+  "paving": {"tick_millis": 2.0}
+}

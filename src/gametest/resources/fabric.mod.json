@@ -6,7 +6,8 @@
   "entrypoints": {
     "fabric-gametest": [
       "dev.kizuna.meridian.wildhouses.SettlementGameTest",
-      "dev.kizuna.meridian.wildhouses.SettlementSurveyGameTest"
+      "dev.kizuna.meridian.wildhouses.SettlementSurveyGameTest",
+      "dev.kizuna.meridian.wildhouses.GroundworkGameTest"
     ]
   },
   "depends": {
