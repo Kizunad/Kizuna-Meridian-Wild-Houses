@@ -51,6 +51,17 @@ final class WildHousesCommand {
     private static String describe(WildHouse house) {
         BlockPos entrance = house.entrance();
         return house.id() + (house.door() ? " 门 " : " 入口 ") + entrance.getX() + " " + entrance.getY() + " " + entrance.getZ()
-                + " 朝" + house.facing().getSerializedName();
+                + " 朝向：" + facingName(house.facing());
+    }
+
+    private static String facingName(net.minecraft.core.Direction facing) {
+        // 玩家看的是东南西北，不是方块朝向的英文名。
+        return switch (facing) {
+            case EAST -> "东";
+            case SOUTH -> "南";
+            case WEST -> "西";
+            case NORTH -> "北";
+            default -> facing.getSerializedName();
+        };
     }
 }
