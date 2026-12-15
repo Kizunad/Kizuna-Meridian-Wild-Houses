@@ -19,7 +19,19 @@ public final class TemplatePreload {
     private static final String FOLDER = "structure";
     private static final String SUFFIX = ".nbt";
 
+    /** 要预读的模板命名空间：本模组，加上用本仓结构件的别的仓。 */
+    private static final java.util.Set<String> NAMESPACES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    static {
+        NAMESPACES.add(WildHousesMod.MOD_ID);
+    }
+
     private TemplatePreload() {}
+
+    /** 别的仓的模板也一起预读（在它的模组初始化时调）。 */
+    public static void include(String namespace) {
+        NAMESPACES.add(namespace);
+    }
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTING.register(TemplatePreload::preload);
@@ -31,15 +43,15 @@ public final class TemplatePreload {
         });
     }
 
-    /** 本模组的全部模板：后台读，不等；读完记一行日志。 */
+    /** 本模组和登记过的命名空间的全部模板：后台读，不等；读完记一行日志。 */
     static CompletableFuture<Void> preload(MinecraftServer server) {
         var manager = server.getStructureManager();
         var files = server.getResourceManager().listResources(FOLDER,
-                id -> id.getNamespace().equals(WildHousesMod.MOD_ID) && id.getPath().endsWith(SUFFIX));
+                id -> NAMESPACES.contains(id.getNamespace()) && id.getPath().endsWith(SUFFIX));
         var ids = new ArrayList<Identifier>();
         for (var file : files.keySet()) {
             String path = file.getPath().substring(FOLDER.length() + 1, file.getPath().length() - SUFFIX.length());
-            ids.add(Identifier.fromNamespaceAndPath(WildHousesMod.MOD_ID, path));
+            ids.add(Identifier.fromNamespaceAndPath(file.getNamespace(), path));
         }
         long began = System.nanoTime();
         var reads = new ArrayList<CompletableFuture<Long>>();

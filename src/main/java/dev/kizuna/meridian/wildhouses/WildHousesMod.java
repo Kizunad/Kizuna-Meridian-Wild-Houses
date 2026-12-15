@@ -42,6 +42,12 @@ public final class WildHousesMod implements ModInitializer {
     @Override
     public void onInitialize() {
         TemplatePreload.register();
+        dev.kizuna.meridian.wildhouses.api.SitePlacement.register();
+        // 定点聚落（镇）的候选点：主世界载入时（生成出生点之前）定下老存档里哪些作废，关服时清掉发布的结论。
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents.LOAD.register((server, level) ->
+                dev.kizuna.meridian.wildhouses.world.SiteLedger.decide(level));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server ->
+                dev.kizuna.meridian.wildhouses.world.SiteLedger.forget());
         // 起点区块载入时补登，防止生成后、主线程登记前关服漏记；新生成的区块顺带清掉邻区块的树伸进聚落的野树叶。
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
             SettlementRegistry.recordLoaded(level, chunk.getAllStarts());

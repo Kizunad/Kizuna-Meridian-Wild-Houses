@@ -1,6 +1,9 @@
 package dev.kizuna.meridian.wildhouses.world;
 
 import dev.kizuna.meridian.wildhouses.WildHousesMod;
+import dev.kizuna.meridian.wildhouses.api.WildHouse;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -13,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
@@ -68,6 +72,25 @@ public final class HousePiece extends TemplateStructurePiece {
         return templatePosition;
     }
 
+    /**
+     * 模板里「数据」模式结构方块的标记（名字、世界坐标），按模板里的顺序。落块时这些结构方块被扔掉不放，
+     * 标记只在这里查得到；只读模板，世界生成线程上也能调。
+     */
+    public List<WildHouse.Anchor> markers() {
+        List<WildHouse.Anchor> found = new ArrayList<>();
+        for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(templatePosition, placeSettings, Blocks.STRUCTURE_BLOCK)) {
+            CompoundTag tag = info.nbt();
+            if (tag == null || tag.read("mode", StructureMode.LEGACY_CODEC).orElse(null) != StructureMode.DATA) {
+                continue;
+            }
+            String name = tag.getStringOr("metadata", "").strip();
+            if (!name.isEmpty()) {
+                found.add(new WildHouse.Anchor(name, info.pos().immutable()));
+            }
+        }
+        return found;
+    }
+
     /** 模板内坐标换成世界坐标。 */
     public BlockPos toWorld(BlockPos local) {
         return StructureTemplate.transform(local, Mirror.NONE, rotation, BlockPos.ZERO).offset(templatePosition);
@@ -83,7 +106,7 @@ public final class HousePiece extends TemplateStructurePiece {
     @Override
     protected void handleDataMarker(String marker, BlockPos pos, net.minecraft.world.level.ServerLevelAccessor level,
                                     RandomSource random, BoundingBox chunkBB) {
-        // 模板里没有数据结构方块；留空即可。
+        // 标记在登记时由 markers() 从模板里读，落块时不做事。
     }
 
     @Override

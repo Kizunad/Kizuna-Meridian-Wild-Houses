@@ -1,15 +1,11 @@
 package dev.kizuna.meridian.wildhouses.world;
 
-import dev.kizuna.meridian.wildhouses.api.WildSettlement;
-import java.util.List;
+import dev.kizuna.meridian.wildhouses.api.SettlementSource;
 import java.util.Optional;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
 
 /** 本仓的聚落结构：能从一组已生成的结构块还原出要登记的聚落，也能说出某个区块为什么放不下（分布统计用）。 */
-public interface WildStructure {
-    Optional<WildSettlement> describe(List<StructurePiece> pieces);
-
+public interface WildStructure extends SettlementSource {
     Verdict check(Structure.GenerationContext context);
 
     /**

@@ -2,6 +2,7 @@ package dev.kizuna.meridian.wildhouses.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.kizuna.meridian.wildhouses.api.SitePlacement;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
  * 起点阶段看邻居：别的结构这时多半还没生成，只能按各结构集的散布规律推算它们的候选起点，再核对频率和那里的群系。
  * 推算偏保守（不看对方自己的地形条件），宁可少放一座，也不压到别的结构上。
  */
-final class Neighbours {
+public final class Neighbours {
     /** 这些阶段的结构在地下或不占地表，不算邻居。 */
     private static final Set<GenerationStep.Decoration> BELOW = EnumSet.of(GenerationStep.Decoration.RAW_GENERATION,
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES, GenerationStep.Decoration.STRONGHOLDS,
@@ -34,7 +35,18 @@ final class Neighbours {
     private static final ResourceKey<StructureSet> VILLAGES = ResourceKey.create(Registries.STRUCTURE_SET,
             Identifier.withDefaultNamespace("villages"));
 
+    /**
+     * 别的仓追加的避让：这些结构集按各自的半径（区块）算，不用统一的 radius。比如镇比地表结构大得多，
+     * 柴家村、驿站要离它的候选起点远一些。只在模组初始化时追加。
+     */
+    private static final Map<ResourceKey<StructureSet>, Integer> EXTRA = new java.util.concurrent.ConcurrentHashMap<>();
+
     private Neighbours() {}
+
+    /** 追加一个结构集的避让半径（区块），取已登记值和新值中较大的。 */
+    public static void keepClear(ResourceKey<StructureSet> set, int chunks) {
+        EXTRA.merge(set, chunks, Math::max);
+    }
 
     /**
      * 驿站最好落在两座村子之间的路上：离两座村子都至少 minVillageDistance 个区块，两村相距不超过 maxLength，
@@ -54,7 +66,7 @@ final class Neighbours {
      * 区块中心的地表群系是否在本结构的群系表里。原版在起点算出后才查群系，这里先查一遍，
      * 省掉群系不对的区块上整套地形取样；判定和原版对生成位置的那次检查用同一个谓词。
      */
-    static boolean biomeAtCenter(Structure.GenerationContext context) {
+    public static boolean biomeAtCenter(Structure.GenerationContext context) {
         ChunkPos chunk = context.chunkPos();
         int x = chunk.getMiddleBlockX();
         int z = chunk.getMiddleBlockZ();
@@ -69,19 +81,27 @@ final class Neighbours {
      * 村庄单列半径：原版村庄从起点往外最远约五个区块，比别的地表结构大得多。只认群系长得出村庄的候选点，
      * 不像原版 exclusion_zone 那样连海上、山上的空候选也一并避开（那样会白白丢掉四分之一的位置）。
      */
-    static boolean clear(Structure.GenerationContext context, Structure self, int radius, int villageRadius) {
+    public static boolean clear(Structure.GenerationContext context, Structure self, int radius, int villageRadius) {
         ChunkPos here = context.chunkPos();
         Registry<StructureSet> sets = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
         for (Map.Entry<ResourceKey<StructureSet>, StructureSet> entry : sets.entrySet()) {
             StructureSet set = entry.getValue();
-            if (!(set.placement() instanceof RandomSpreadStructurePlacement spread) || !onSurface(set)) {
+            if (!onSurface(set)) {
                 continue;
             }
-            int reach = entry.getKey().equals(VILLAGES) ? villageRadius : radius;
+            int reach = entry.getKey().equals(VILLAGES) ? villageRadius : Math.max(radius, EXTRA.getOrDefault(entry.getKey(), 0));
             if (reach <= 0) {
                 continue;
             }
-            for (ChunkPos start : candidates(context, spread, here, reach)) {
+            List<ChunkPos> starts;
+            if (set.placement() instanceof RandomSpreadStructurePlacement spread) {
+                starts = candidates(context, spread, here, reach);
+            } else if (set.placement() instanceof SitePlacement sites) {
+                starts = sites.candidates(context.seed());
+            } else {
+                continue;
+            }
+            for (ChunkPos start : starts) {
                 if (start.equals(here) && contains(set, self)) {
                     continue;
                 }

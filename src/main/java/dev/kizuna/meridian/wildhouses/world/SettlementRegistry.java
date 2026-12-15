@@ -3,6 +3,7 @@ package dev.kizuna.meridian.wildhouses.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.kizuna.meridian.wildhouses.WildHousesMod;
+import dev.kizuna.meridian.wildhouses.api.SettlementSource;
 import dev.kizuna.meridian.wildhouses.api.WildSettlement;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,7 +67,7 @@ public final class SettlementRegistry extends SavedData {
     }
 
     /** 从世界生成或 /place 放下的结构块登记。生成线程上转交主线程。 */
-    static void recordLater(WorldGenLevel level, WildStructure structure, List<StructurePiece> pieces) {
+    public static void recordLater(WorldGenLevel level, SettlementSource structure, List<StructurePiece> pieces) {
         Optional<WildSettlement> settlement = structure.describe(pieces);
         if (settlement.isEmpty()) {
             return;
@@ -82,7 +83,7 @@ public final class SettlementRegistry extends SavedData {
     /** 起点区块载入时补登：生成后、主线程登记前服务器就关了的聚落，下次载入时补上。 */
     public static void recordLoaded(ServerLevel level, Map<?, StructureStart> starts) {
         for (StructureStart start : starts.values()) {
-            if (start.isValid() && start.getStructure() instanceof WildStructure structure) {
+            if (start.isValid() && start.getStructure() instanceof SettlementSource structure) {
                 structure.describe(start.getPieces()).ifPresent(settlement -> recordAndTidy(level, settlement));
             }
         }
