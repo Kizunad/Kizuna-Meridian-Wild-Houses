@@ -179,6 +179,59 @@ public final class GroundworkGameTest {
     }
 
     /**
+     * 整片清树（镇，orch 12-16）：登记了 clearTrees 的聚落种类，占地里离屋远的空地（街上、城门口）和占地外那一圈的树
+     * 也整棵清掉，不只是屋四周；圈外的树不动。
+     */
+    @GameTest(maxTicks = TIMEOUT)
+    public void wholeAreaKindClearsTreesAwayFromHouses(GameTestHelper test) {
+        Site site = build(test, "whole", 840, 0, (x, z) -> 0);
+        ServerLevel level = site.level();
+        BoundingBox box = site.box();
+        Identifier kind = Identifier.fromNamespaceAndPath(WildHousesMod.MOD_ID, "groundwork_test_whole");
+        int margin = 6;
+        dev.kizuna.meridian.wildhouses.api.WildWorldgen.clearTrees(kind, margin);
+        // 聚落占地比屋大：屋在西北角，东边、南边各空出 14 格（像镇里的街）。
+        BoundingBox bounds = new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX() + 14, box.maxY(), box.maxZ() + 14);
+        WildHouse house = new WildHouse("house1", box, box.getCenter(), Direction.NORTH, true);
+        WildSettlement settlement = new WildSettlement("groundwork_test/whole/" + box.getCenter().asLong(), kind,
+                bounds.getCenter(), bounds, List.of(house), List.of(new BlockPos(bounds.maxX() + 3, FLOOR + 1, bounds.getCenter().getZ())));
+        var tree = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(TreeFeatures.OAK).value();
+        int reach = GroundSettings.current().reach();
+        // 离屋都在 reach 以外：两棵在占地里，一棵在占地外 margin 以内，一棵在 margin 外很远（该留着）。
+        int[][] inside = {{box.maxX() + reach + 4, box.maxZ() + reach + 4}, {bounds.maxX() - 1, box.minZ() + 1},
+                {bounds.maxX() + margin - 2, bounds.maxZ() - 2}};
+        int planted = 0;
+        for (int[] spot : inside) {
+            if (tree.place(level, level.getChunkSource().getGenerator(), RandomSource.create(planted + 31L),
+                    new BlockPos(spot[0], FLOOR + 1, spot[1]))) {
+                planted++;
+            }
+        }
+        BlockPos keep = new BlockPos(box.minX() - 17, FLOOR + 1, box.minZ() + 4);
+        boolean kept = tree.place(level, level.getChunkSource().getGenerator(), RandomSource.create(99L), keep);
+        test.assertTrue(planted >= 2 && kept, "测试前提不成立：只种活了 " + planted + " 棵，圈外那棵 " + kept);
+        place(site);
+        Site whole = new Site(level, site.piece(), box, settlement);
+        groundwork(test, whole, () -> {
+            BoundingBox area = bounds.inflatedBy(margin, 0, margin);
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            for (int x = area.minX(); x <= area.maxX(); x++) {
+                for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                    if (box.isInside(new BlockPos(x, box.minY(), z))) {
+                        continue;
+                    }
+                    for (int y = FLOOR + 1; y <= FLOOR + 30; y++) {
+                        BlockState state = level.getBlockState(pos.set(x, y, z));
+                        test.assertTrue(!state.is(BlockTags.LOGS) && !natural(state), "整片清树没清到：" + state + " @" + pos.toShortString());
+                    }
+                }
+            }
+            test.assertTrue(level.getBlockState(keep).is(BlockTags.LOGS), "圈外的树也被清了");
+            assertNoFloatingTrees(test, level, area.inflatedBy(8, 0, 8), box);
+        });
+    }
+
+    /**
      * 整到一半玩家走开、区块卸载：先搁下，不算做完，也不为它去加载区块；回来以后接着做完，外圈一棵树不剩、没有浮着的半截
      * （12-11 实拍：原来没整到的列直接跳过还记成做完，清到一半的树把区块同步加载回来卡了 156 ms）。
      */

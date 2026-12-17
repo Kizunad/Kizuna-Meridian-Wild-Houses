@@ -96,6 +96,14 @@ public final class WildWorldgen {
         return Neighbours.clear(context, self, radius, villageRadius);
     }
 
+    /**
+     * 这种聚落落地后整片清树：占地外扩 margin 格以内碰到的树整棵清掉（含树冠），不只是每间屋四周。镇这类有街、有城门、
+     * 世界生成时自己整过地的大聚落用：整地削掉树干后伸到外头的树冠也一并清走，不留在半空。模组初始化时调。
+     */
+    public static void clearTrees(Identifier kind, int margin) {
+        dev.kizuna.meridian.wildhouses.world.SettlementGroundwork.clearWhole(kind, margin);
+    }
+
     /** 区块中心的地表群系在不在结构的群系表里。世界生成线程上可调。 */
     public static boolean biomeAtCenter(Structure.GenerationContext context) {
         return Neighbours.biomeAtCenter(context);

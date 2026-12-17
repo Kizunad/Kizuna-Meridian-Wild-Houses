@@ -50,6 +50,8 @@ public final class SettlementGroundwork {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE;
 
     private static final Map<ServerLevel, Set<String>> WAITING = new WeakHashMap<>();
+    /** 整片清树的聚落种类：占地外扩几格以内的树都清（镇；见 {@link #clearWhole}）。 */
+    private static final Map<net.minecraft.resources.Identifier, Integer> WHOLE = new java.util.concurrent.ConcurrentHashMap<>();
     private static final ArrayDeque<Job> RUNNING = new ArrayDeque<>();
     private static long worstNanos;
     /** 最慢一刻用掉的主线程 CPU 时间：不含 GC 停顿和机器上别的进程抢占，测试按它卡上限。 */
@@ -211,9 +213,28 @@ public final class SettlementGroundwork {
         return Ledger.of(level).done(id);
     }
 
-    /** 整地要读写的整片范围：聚落占地外扩最远一圈，再加那一圈上的树往外伸的几格。 */
+    /**
+     * 这种聚落整片清树：占地外扩 margin 格以内碰到的树整棵清掉（街上、城门口、镇外接坡那一圈），不只是每间屋四周。
+     * 屋占地里仍只清模板顶以上的。模组初始化时调。
+     */
+    public static void clearWhole(net.minecraft.resources.Identifier kind, int margin) {
+        WHOLE.put(kind, margin);
+    }
+
+    /** 整地要读写的整片范围：聚落占地外扩最远一圈（整片清树的按登记的那一圈），再加那一圈上的树往外伸的几格。 */
     static BoundingBox area(WildSettlement settlement) {
-        return settlement.bounds().inflatedBy(GroundSettings.current().reach() + TREE_SPAN);
+        int reach = Math.max(GroundSettings.current().reach(), WHOLE.getOrDefault(settlement.kind(), 0));
+        return settlement.bounds().inflatedBy(reach + TREE_SPAN);
+    }
+
+    /** 要扫树的几片：整片清树的是整片占地外扩一圈；别的是每块模板占地外扩 {@link GroundSettings#reach}。 */
+    static List<BoundingBox> sweeps(WildSettlement settlement, List<BoundingBox> footprints) {
+        Integer whole = WHOLE.get(settlement.kind());
+        if (whole != null) {
+            return List.of(settlement.bounds().inflatedBy(whole, 0, whole));
+        }
+        int margin = GroundSettings.current().reach();
+        return footprints.stream().map(box -> box.inflatedBy(margin, 0, margin)).toList();
     }
 
     private static boolean loaded(ServerLevel level, BoundingBox box) {
@@ -239,6 +260,7 @@ public final class SettlementGroundwork {
         private final WildSettlement settlement;
         private final BoundingBox area;
         private final List<BoundingBox> footprints;
+        private final List<BoundingBox> sweeps;
         private final List<Ring> rings = new ArrayList<>();
         private int footprint;
         private int cursor;
@@ -253,18 +275,18 @@ public final class SettlementGroundwork {
             this.settlement = settlement;
             this.area = area(settlement);
             this.footprints = ForeignLeaves.areas(settlement);
+            this.sweeps = sweeps(settlement, footprints);
         }
 
         boolean step(long deadline) {
-            int margin = GroundSettings.current().reach();
             while (!swept) {
-                if (footprint >= footprints.size()) {
+                if (footprint >= sweeps.size()) {
                     swept = true;
                     footprint = 0;
                     cursor = 0;
                     break;
                 }
-                BoundingBox box = footprints.get(footprint).inflatedBy(margin, 0, margin);
+                BoundingBox box = sweeps.get(footprint);
                 int width = box.getXSpan();
                 int columns = width * box.getZSpan();
                 while (cursor < columns || feller != null || !pending.isEmpty()) {
