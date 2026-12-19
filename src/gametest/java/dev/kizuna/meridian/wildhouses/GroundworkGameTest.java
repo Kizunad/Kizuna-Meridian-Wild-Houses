@@ -211,6 +211,13 @@ public final class GroundworkGameTest {
         boolean kept = tree.place(level, level.getChunkSource().getGenerator(), RandomSource.create(99L), keep);
         test.assertTrue(planted >= 2 && kept, "测试前提不成立：只种活了 " + planted + " 棵，圈外那棵 " + kept);
         place(site);
+        // 屋边一道高出三格的台（镇里上一级台面）：镇自己整过地，逐屋接坡不许动它。
+        int ledge = box.maxX() + 1;
+        for (int z = box.minZ(); z <= box.maxZ(); z++) {
+            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) {
+                level.setBlockAndUpdate(new BlockPos(ledge, y, z), Blocks.DIRT.defaultBlockState());
+            }
+        }
         Site whole = new Site(level, site.piece(), box, settlement);
         groundwork(test, whole, () -> {
             BoundingBox area = bounds.inflatedBy(margin, 0, margin);
@@ -225,6 +232,10 @@ public final class GroundworkGameTest {
                         test.assertTrue(!state.is(BlockTags.LOGS) && !natural(state), "整片清树没清到：" + state + " @" + pos.toShortString());
                     }
                 }
+            }
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                test.assertTrue(level.getBlockState(pos.set(ledge, FLOOR + 3, z)).is(Blocks.DIRT)
+                        && level.getBlockState(pos.set(ledge, FLOOR + 4, z)).isAir(), "自己整过地的聚落，屋边的台被接坡改了：" + pos.toShortString());
             }
             test.assertTrue(level.getBlockState(keep).is(BlockTags.LOGS), "圈外的树也被清了");
             assertNoFloatingTrees(test, level, area.inflatedBy(8, 0, 8), box);

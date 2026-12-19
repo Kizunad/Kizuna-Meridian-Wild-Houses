@@ -98,7 +98,8 @@ public final class WildWorldgen {
 
     /**
      * 这种聚落落地后整片清树：占地外扩 margin 格以内碰到的树整棵清掉（含树冠），不只是每间屋四周。镇这类有街、有城门、
-     * 世界生成时自己整过地的大聚落用：整地削掉树干后伸到外头的树冠也一并清走，不留在半空。模组初始化时调。
+     * 世界生成时自己整过地的大聚落用：整地削掉树干后伸到外头的树冠也一并清走，不留在半空。
+     * 登记了的种类不再逐屋整门前平地和边上接坡：街和屋前的高低由它自己定。模组初始化时调。
      */
     public static void clearTrees(Identifier kind, int margin) {
         dev.kizuna.meridian.wildhouses.world.SettlementGroundwork.clearWhole(kind, margin);

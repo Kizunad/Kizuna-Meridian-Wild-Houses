@@ -215,7 +215,7 @@ public final class SettlementGroundwork {
 
     /**
      * 这种聚落整片清树：占地外扩 margin 格以内碰到的树整棵清掉（街上、城门口、镇外接坡那一圈），不只是每间屋四周。
-     * 屋占地里仍只清模板顶以上的。模组初始化时调。
+     * 屋占地里仍只清模板顶以上的。这种聚落的地是它自己整的，清完树不再逐屋做出口平地和边上接坡。模组初始化时调。
      */
     public static void clearWhole(net.minecraft.resources.Identifier kind, int margin) {
         WHOLE.put(kind, margin);
@@ -254,7 +254,7 @@ public final class SettlementGroundwork {
 
     // ---- 一座聚落的整地活 ----
 
-    /** 先整片清树，再逐块占地做外圈（出口平地、边上接坡）。 */
+    /** 先整片清树，再逐块占地做外圈（出口平地、边上接坡；整片清树的聚落自己整过地，不做外圈）。 */
     private static final class Job implements Own, Template {
         private final ServerLevel level;
         private final WildSettlement settlement;
@@ -320,7 +320,8 @@ public final class SettlementGroundwork {
                 footprint++;
                 cursor = 0;
             }
-            while (ring < footprints.size()) {
+            // 整片清树的是世界生成时自己整过地的（镇）：再逐屋接坡会把街面抹歪，外圈不做。
+            while (ring < footprints.size() && !WHOLE.containsKey(settlement.kind())) {
                 if (rings.size() <= ring) {
                     mark("清树");
                     rings.add(new Ring(level, footprints.get(ring)));
