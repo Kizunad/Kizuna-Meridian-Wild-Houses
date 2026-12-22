@@ -161,7 +161,8 @@ public final class HousePiece extends TemplateStructurePiece {
         for (int x = fromX; x <= toX; x++) {
             for (int z = fromZ; z <= toZ; z++) {
                 BlockState floor = level.getBlockState(pos.set(x, baseY, z));
-                if (!fillable(floor)) {
+                // 这时地面层里的水只会是模板自己的（原来的水在落模板前已铺成草皮）：荷叶有碰撞，别把底下的池水填成土石。
+                if (!fillable(floor) || floor.liquid()) {
                     continue;
                 }
                 above.set(x, baseY + 1, z);

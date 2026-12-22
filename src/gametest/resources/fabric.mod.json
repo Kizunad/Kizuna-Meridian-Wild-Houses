@@ -8,6 +8,7 @@
       "dev.kizuna.meridian.wildhouses.SettlementGameTest",
       "dev.kizuna.meridian.wildhouses.SettlementSurveyGameTest",
       "dev.kizuna.meridian.wildhouses.GroundworkGameTest",
+      "dev.kizuna.meridian.wildhouses.ShutteredWindowGameTest",
       "dev.kizuna.meridian.wildhouses.world.SiteLedgerGameTest"
     ]
   },

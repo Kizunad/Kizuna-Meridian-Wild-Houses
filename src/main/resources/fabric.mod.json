@@ -21,6 +21,9 @@
     "fabricloader": ">=0.20.1",
     "fabric-api": "*"
   },
+  "mixins": [
+    "meridian_wild_houses.mixins.json"
+  ],
   "entrypoints": {
     "main": [
       "dev.kizuna.meridian.wildhouses.WildHousesMod"
