@@ -117,7 +117,8 @@ public final class SettlementGroundwork {
                 var settlement = SettlementRegistry.of(level).byId(id);
                 if (settlement.isEmpty() || Ledger.of(level).done(id) || running(level, id)) {
                     iterator.remove();
-                } else if (loaded(level, area(settlement.get()))) {
+                } else if (whole(settlement.get()) || loaded(level, area(settlement.get()))) {
+                    // 整片清树的一小块一小块做，哪块载入做哪块，不用等齐。
                     iterator.remove();
                     mark("等区块");
                     RUNNING.add(new Job(level, settlement.get()));
@@ -133,7 +134,7 @@ public final class SettlementGroundwork {
         while (idle < RUNNING.size() && System.nanoTime() < deadline) {
             Job job = RUNNING.peekFirst();
             mark("排活");
-            if (!loaded(job.level, job.area)) {
+            if (!job.ready()) {
                 RUNNING.addLast(RUNNING.removeFirst());
                 idle++;
                 continue;
@@ -141,7 +142,7 @@ public final class SettlementGroundwork {
             idle = 0;
             if (job.step(deadline)) {
                 RUNNING.removeFirst();
-                Ledger.of(job.level).finish(job.settlement.id());
+                finish(job.level, job.settlement);
                 mark("记账");
             }
         }
@@ -173,7 +174,7 @@ public final class SettlementGroundwork {
     /** 测试和摸底用：还有正在整的，或者区块已载齐、下一刻就要整的。等区块的不算（那些可能永远等不到）。 */
     public static boolean busy(MinecraftServer server) {
         for (Job job : RUNNING) {
-            if (loaded(job.level, job.area)) {
+            if (job.ready()) {
                 return true;
             }
         }
@@ -214,6 +215,40 @@ public final class SettlementGroundwork {
     }
 
     /**
+     * 聚落里 at 这一带整完没有。镇这种整片清树的大聚落按区块一块块做：本区块和四周的都清过就算，
+     * 不用等玩家把整座镇走遍；别的聚落等于 {@link #done(ServerLevel, String)}。
+     */
+    public static boolean done(ServerLevel level, String id, BlockPos at) {
+        Ledger ledger = Ledger.of(level);
+        if (ledger.done(id)) {
+            return true;
+        }
+        var settlement = SettlementRegistry.of(level).byId(id);
+        if (settlement.isEmpty() || !whole(settlement.get())) {
+            return false;
+        }
+        BoundingBox all = sweeps(settlement.get(), List.of()).getFirst();
+        ChunkPos here = ChunkPos.containing(at);
+        for (int x = here.x() - 1; x <= here.x() + 1; x++) {
+            for (int z = here.z() - 1; z <= here.z() + 1; z++) {
+                if (all.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) && !ledger.done(tile(id, new ChunkPos(x, z)))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean whole(WildSettlement settlement) {
+        return WHOLE.containsKey(settlement.kind());
+    }
+
+    /** 账上一座聚落里一个区块的记号。 */
+    private static String tile(String id, ChunkPos chunk) {
+        return id + Ledger.TILE + chunk.x() + "," + chunk.z();
+    }
+
+    /**
      * 这种聚落整片清树：占地外扩 margin 格以内碰到的树整棵清掉（街上、城门口、镇外接坡那一圈），不只是每间屋四周。
      * 屋占地里仍只清模板顶以上的。这种聚落的地是它自己整的，清完树不再逐屋做出口平地和边上接坡。模组初始化时调。
      */
@@ -225,6 +260,15 @@ public final class SettlementGroundwork {
     static BoundingBox area(WildSettlement settlement) {
         int reach = Math.max(GroundSettings.current().reach(), WHOLE.getOrDefault(settlement.kind(), 0));
         return settlement.bounds().inflatedBy(reach + TREE_SPAN);
+    }
+
+    /** 整座做完：记账，一块块的记号不用再留。 */
+    private static void finish(ServerLevel level, WildSettlement settlement) {
+        Ledger ledger = Ledger.of(level);
+        if (whole(settlement)) {
+            ledger.dropTiles(settlement.id());
+        }
+        ledger.finish(settlement.id());
     }
 
     /** 要扫树的几片：整片清树的是整片占地外扩一圈；别的是每块模板占地外扩 {@link GroundSettings#reach}。 */
@@ -254,6 +298,9 @@ public final class SettlementGroundwork {
 
     // ---- 一座聚落的整地活 ----
 
+    /** 没有哪块载入着时，隔这么多刻再看。 */
+    private static final int RETRY = 20;
+
     /** 先整片清树，再逐块占地做外圈（出口平地、边上接坡；整片清树的聚落自己整过地，不做外圈）。 */
     private static final class Job implements Own, Template {
         private final ServerLevel level;
@@ -269,18 +316,84 @@ public final class SettlementGroundwork {
         /** 正在找全的那棵树、找全了还没清的格子。 */
         private Feller feller;
         private final it.unimi.dsi.fastutil.longs.LongArrayList pending = new it.unimi.dsi.fastutil.longs.LongArrayList();
+        /** 整片清树的：sweeps 是一个个区块，这里记还没清的几块；footprint 是手上这块，-1 是还没挑。别的聚落为 null。 */
+        private final java.util.BitSet left;
+        /** 清到一半放下的几块，各自还没清的树。 */
+        private final it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<it.unimi.dsi.fastutil.longs.LongArrayList> held =
+                new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
+        private long retry;
 
         Job(ServerLevel level, WildSettlement settlement) {
             this.level = level;
             this.settlement = settlement;
             this.area = area(settlement);
             this.footprints = ForeignLeaves.areas(settlement);
-            this.sweeps = sweeps(settlement, footprints);
+            List<BoundingBox> all = sweeps(settlement, footprints);
+            if (whole(settlement)) {
+                this.sweeps = tiles(all.getFirst());
+                this.left = new java.util.BitSet();
+                this.left.set(0, sweeps.size());
+                this.footprint = -1;
+            } else {
+                this.sweeps = all;
+                this.left = null;
+            }
+        }
+
+        /** 整片按区块切开，清过的不再列。 */
+        private List<BoundingBox> tiles(BoundingBox box) {
+            Ledger ledger = Ledger.of(level);
+            List<BoundingBox> tiles = new ArrayList<>();
+            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                    if (!ledger.done(tile(settlement.id(), new ChunkPos(x, z)))) {
+                        tiles.add(new BoundingBox(Math.max(box.minX(), x << 4), box.minY(), Math.max(box.minZ(), z << 4),
+                                Math.min(box.maxX(), (x << 4) + 15), box.maxY(), Math.min(box.maxZ(), (z << 4) + 15)));
+                    }
+                }
+            }
+            return tiles;
+        }
+
+        /** 眼下干得动：要读写的区块都载入着。整片清树的只看手上这块，手上没有就挑一块载入着的。 */
+        boolean ready() {
+            if (left == null) {
+                return loaded(level, area);
+            }
+            if (footprint >= 0 && !open(footprint)) {
+                // 手上这块卸载了：放下它去做别的块，不然人走到镇子另一头也没人清。找全了没清完的树记着，回来接着清。
+                if (!pending.isEmpty()) {
+                    held.put(footprint, new it.unimi.dsi.fastutil.longs.LongArrayList(pending));
+                    pending.clear();
+                }
+                feller = null;
+                cursor = 0;
+                footprint = -1;
+            }
+            if (footprint < 0 && !left.isEmpty() && level.getGameTime() >= retry) {
+                footprint = left.nextSetBit(0);
+                while (footprint >= 0 && !open(footprint)) {
+                    footprint = left.nextSetBit(footprint + 1);
+                }
+                retry = footprint < 0 ? level.getGameTime() + RETRY : 0;
+                var rest = held.remove(footprint);
+                if (rest != null) {
+                    pending.addAll(rest);
+                }
+            }
+            return left.isEmpty() || footprint >= 0 && open(footprint);
+        }
+
+        private boolean open(int tile) {
+            return loaded(level, sweeps.get(tile).inflatedBy(TREE_SPAN, 0, TREE_SPAN));
         }
 
         boolean step(long deadline) {
             while (!swept) {
-                if (footprint >= sweeps.size()) {
+                if (!ready()) {
+                    return false;
+                }
+                if (left == null ? footprint >= sweeps.size() : left.isEmpty()) {
                     swept = true;
                     footprint = 0;
                     cursor = 0;
@@ -317,8 +430,14 @@ public final class SettlementGroundwork {
                         feller = new Feller(level, tree, this);
                     }
                 }
-                footprint++;
                 cursor = 0;
+                if (left == null) {
+                    footprint++;
+                } else {
+                    Ledger.of(level).finish(tile(settlement.id(), new ChunkPos(box.minX() >> 4, box.minZ() >> 4)));
+                    left.clear(footprint);
+                    footprint = -1;
+                }
             }
             // 整片清树的是世界生成时自己整过地的（镇）：再逐屋接坡会把街面抹歪，外圈不做。
             while (ring < footprints.size() && !WHOLE.containsKey(settlement.kind())) {
@@ -771,6 +890,8 @@ public final class SettlementGroundwork {
         static final Codec<Ledger> CODEC = Codec.STRING.listOf().xmap(Ledger::new, ledger -> List.copyOf(ledger.done));
         static final SavedDataType<Ledger> TYPE = new SavedDataType<>(
                 Identifier.fromNamespaceAndPath(WildHousesMod.MOD_ID, "groundwork"), Ledger::new, CODEC, null);
+        /** 整片清树的聚落做到一半时，清过的区块也记在里头：聚落编号、这个记号、区块坐标。全做完就只剩聚落编号。 */
+        static final String TILE = "#";
         private final Set<String> done = new LinkedHashSet<>();
 
         private Ledger() {}
@@ -785,6 +906,14 @@ public final class SettlementGroundwork {
 
         boolean done(String id) {
             return done.contains(id);
+        }
+
+        /** 整座做完了，一块块的记号不用再留。 */
+        void dropTiles(String id) {
+            String prefix = id + TILE;
+            if (done.removeIf(entry -> entry.startsWith(prefix))) {
+                setDirty();
+            }
         }
 
         void finish(String id) {

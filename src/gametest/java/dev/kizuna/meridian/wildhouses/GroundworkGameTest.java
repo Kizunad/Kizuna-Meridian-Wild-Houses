@@ -242,6 +242,89 @@ public final class GroundworkGameTest {
         });
     }
 
+    /** 整片清树的大聚落一块块做：远处那头没载入，近处照样清完、{@code done(…, 位置)} 说好了；整座要等那头也载入过才算完。 */
+    @GameTest(maxTicks = TIMEOUT)
+    public void wholeAreaKindWorksOnTheLoadedPart(GameTestHelper test) {
+        Site site = build(test, "part", 920, 0, (x, z) -> 0);
+        ServerLevel level = site.level();
+        BoundingBox box = site.box();
+        Identifier kind = Identifier.fromNamespaceAndPath(WildHousesMod.MOD_ID, "groundwork_test_part");
+        dev.kizuna.meridian.wildhouses.api.WildWorldgen.clearTrees(kind, 6);
+        BoundingBox bounds = new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX() + 160, box.maxY(), box.maxZ());
+        WildSettlement settlement = new WildSettlement("groundwork_test/part/" + box.getCenter().asLong(), kind, bounds.getCenter(), bounds,
+                List.of(new WildHouse("house1", box, box.getCenter(), Direction.NORTH, true)));
+        place(site);
+        BlockPos planted = new BlockPos(box.maxX() + 5, FLOOR + 1, box.minZ() + 2);
+        var tree = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(TreeFeatures.OAK).value();
+        test.assertTrue(tree.place(level, level.getChunkSource().getGenerator(), RandomSource.create(31L), planted), "测试前提不成立：树没种活");
+        SettlementRegistry.of(level).record(settlement);
+        SettlementGroundwork.waitFor(level, settlement);
+        BoundingBox land = bounds.inflatedBy(32, 0, 32);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(SettlementGroundwork.done(level, settlement.id(), box.getCenter()), "近处还没整完"))
+                .thenExecute(() -> {
+                    test.assertTrue(!level.getBlockState(planted).is(BlockTags.LOGS), "近处的树没清掉");
+                    test.assertTrue(level.getChunkSource().getChunkNow(bounds.maxX() >> 4, bounds.minZ() >> 4) == null, "整地把远处的区块载进来了");
+                    test.assertTrue(!SettlementGroundwork.done(level, settlement.id()), "远处还没载入，整座就算完了");
+                    force(level, land, true);
+                })
+                .thenWaitUntil(() -> test.assertTrue(SettlementGroundwork.done(level, settlement.id()), "远处载入了，整座还没做完"))
+                .thenExecute(() -> force(level, land, false))
+                .thenSucceed();
+    }
+
+    /** 整片清树的大聚落，近处清到一半就走到另一头去：那头照样清完，不卡在卸载了的那块上；回来接着清，不留半截的树。 */
+    @GameTest(maxTicks = TIMEOUT)
+    public void wholeAreaKindMovesOnWhenLeftMidway(GameTestHelper test) {
+        Site site = build(test, "moveon", 1240, 0, (x, z) -> 0);
+        ServerLevel level = site.level();
+        BoundingBox box = site.box();
+        int margin = 6;
+        Identifier kind = Identifier.fromNamespaceAndPath(WildHousesMod.MOD_ID, "groundwork_test_moveon");
+        dev.kizuna.meridian.wildhouses.api.WildWorldgen.clearTrees(kind, margin);
+        BoundingBox bounds = new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX() + 200, box.maxY(), box.maxZ());
+        WildSettlement settlement = new WildSettlement("groundwork_test/moveon/" + box.getCenter().asLong(), kind, bounds.getCenter(), bounds,
+                List.of(new WildHouse("house1", box, box.getCenter(), Direction.NORTH, true)));
+        var tree = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(TreeFeatures.FANCY_OAK).value();
+        BoundingBox ring = box.inflatedBy(margin, 0, margin);
+        int planted = 0;
+        for (int x = ring.minX() + 1; x < ring.maxX(); x += 3) {
+            for (int z = ring.minZ() + 1; z < ring.maxZ(); z += 3) {
+                boolean within = x >= box.minX() && x <= box.maxX() && z >= box.minZ() && z <= box.maxZ();
+                if (!within && tree.place(level, level.getChunkSource().getGenerator(), RandomSource.create(planted + 31L),
+                        new BlockPos(x, FLOOR + 1, z))) {
+                    planted++;
+                }
+            }
+        }
+        test.assertTrue(planted >= 12, "测试前提不成立：只种活了 " + planted + " 棵树");
+        place(site);
+        int before = logs(level, ring, box);
+        BlockPos away = new BlockPos(bounds.maxX() - 8, FLOOR, box.getCenter().getZ());
+        BoundingBox near = box.inflatedBy(PAD + 16, 0, PAD + 16);
+        BoundingBox far = new BoundingBox(away).inflatedBy(40, 0, 40);
+        SettlementRegistry.of(level).record(settlement);
+        SettlementGroundwork.waitFor(level, settlement);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(logs(level, ring, box) < before, "还没动工"))
+                .thenExecute(() -> {
+                    force(level, near, false);
+                    force(level, far, true);
+                })
+                .thenWaitUntil(() -> test.assertTrue(SettlementGroundwork.done(level, settlement.id(), away), "人到了另一头，那头没清"))
+                .thenExecute(() -> {
+                    test.assertTrue(!SettlementGroundwork.done(level, settlement.id()), "近处只清了一半，整座就算完了");
+                    force(level, bounds.inflatedBy(48, 0, 48), true);
+                })
+                .thenWaitUntil(() -> test.assertTrue(SettlementGroundwork.done(level, settlement.id()), "回来以后没接着清完"))
+                .thenExecute(() -> {
+                    test.assertTrue(logs(level, ring, box) == 0, "回来以后外圈还留着树");
+                    assertNoFloatingTrees(test, level, box.inflatedBy(margin + 8, 0, margin + 8), box);
+                    force(level, bounds.inflatedBy(48, 0, 48), false);
+                })
+                .thenSucceed();
+    }
+
     /**
      * 整到一半玩家走开、区块卸载：先搁下，不算做完，也不为它去加载区块；回来以后接着做完，外圈一棵树不剩、没有浮着的半截
      * （12-11 实拍：原来没整到的列直接跳过还记成做完，清到一半的树把区块同步加载回来卡了 156 ms）。
