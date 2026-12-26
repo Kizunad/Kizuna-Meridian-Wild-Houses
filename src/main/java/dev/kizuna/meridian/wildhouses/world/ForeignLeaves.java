@@ -104,6 +104,10 @@ public final class ForeignLeaves {
                     BlockState state = chunk.getBlockState(pos);
                     if (state.is(BlockTags.LEAVES) && state.hasProperty(LeavesBlock.PERSISTENT) && !state.getValue(LeavesBlock.PERSISTENT)) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        // 树叶上的雪不会自己掉，一并清掉。
+                        if (chunk.getBlockState(pos.move(0, 1, 0)).is(Blocks.SNOW)) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        }
                         cleared++;
                     }
                 }

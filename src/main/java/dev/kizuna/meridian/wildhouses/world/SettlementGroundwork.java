@@ -577,7 +577,9 @@ public final class SettlementGroundwork {
                         if (removed.add(next)) {
                             logs.enqueue(next);
                         }
-                    } else if (natural(state) && state.getValue(LeavesBlock.DISTANCE) <= distance) {
+                    } else if (natural(state) && state.getValue(LeavesBlock.DISTANCE) < distance) {
+                        // 只往更小的走，通到自己的树干为止。一样大的也走，会顺着叠在一起的树冠漫过整片林子，
+                        // 漫到 TREE_CAP 停下时树叶没了、树干还没轮到，留下一排光杆。
                         seen.add(next);
                         loose.enqueue(next);
                     }
@@ -671,6 +673,32 @@ public final class SettlementGroundwork {
         BlockState state = level.getBlockState(pos);
         if (state.is(BlockTags.LOGS) || natural(state)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+            dropHangers(level, pos, own);
+        }
+    }
+
+    /** 清格子不通知邻格，靠它站着、挂着的东西（树冠上的雪、树干上的藤）不会自己掉，跟着清掉；藤一路往下查。 */
+    private static void dropHangers(ServerLevel level, BlockPos cleared, Template own) {
+        it.unimi.dsi.fastutil.longs.LongArrayList open = new it.unimi.dsi.fastutil.longs.LongArrayList();
+        open.add(cleared.asLong());
+        while (!open.isEmpty()) {
+            BlockPos from = BlockPos.of(open.removeLong(open.size() - 1));
+            for (Direction side : Direction.values()) {
+                BlockPos at = from.relative(side);
+                if (own.inside(at.getX(), at.getY(), at.getZ()) || !has(level, at.getX(), at.getZ())) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(at);
+                if (!state.is(Blocks.SNOW) && !state.is(Blocks.VINE)) {
+                    continue;
+                }
+                // 站不站得住要看它的四邻，四邻没载入的先留着，不为它去加载区块。
+                if (has(level, at.getX() - 1, at.getZ()) && has(level, at.getX() + 1, at.getZ()) && has(level, at.getX(), at.getZ() - 1)
+                        && has(level, at.getX(), at.getZ() + 1) && !state.canSurvive(level, at)) {
+                    level.setBlock(at, Blocks.AIR.defaultBlockState(), FLAGS);
+                    open.add(at.asLong());
+                }
+            }
         }
     }
 

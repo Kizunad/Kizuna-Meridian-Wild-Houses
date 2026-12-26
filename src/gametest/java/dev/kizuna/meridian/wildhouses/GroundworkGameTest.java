@@ -178,6 +178,68 @@ public final class GroundworkGameTest {
         });
     }
 
+    /** 雪地密林（云杉树冠一棵叠一棵、顶上积雪）：外圈清干净，半空不留雪，圈外留下的树都还有树冠，不剩光杆。 */
+    @GameTest(maxTicks = TIMEOUT)
+    public void snowyForestLeavesNoHangingSnowNorBareTrunks(GameTestHelper test) {
+        Site site = build(test, "snowy", 1320, 0, (x, z) -> 0);
+        ServerLevel level = site.level();
+        BoundingBox box = site.box();
+        BoundingBox land = box.inflatedBy(PAD - 2, 0, PAD - 2);
+        int margin = GroundSettings.current().reach();
+        var tree = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(TreeFeatures.SPRUCE).value();
+        java.util.List<BlockPos> roots = new java.util.ArrayList<>();
+        for (int x = land.minX(); x <= land.maxX(); x += 4) {
+            for (int z = land.minZ(); z <= land.maxZ(); z += 4) {
+                BlockPos root = new BlockPos(x, FLOOR + 1, z);
+                if (tree.place(level, level.getChunkSource().getGenerator(), RandomSource.create(roots.size() + 51L), root)) {
+                    roots.add(root);
+                }
+            }
+        }
+        test.assertTrue(roots.size() >= 60, "测试前提不成立：只种活了 " + roots.size() + " 棵树");
+        place(site);
+        int snowed = 0;
+        for (int x = land.minX(); x <= land.maxX(); x++) {
+            for (int z = land.minZ(); z <= land.maxZ(); z++) {
+                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
+                if (level.getBlockState(top).isAir() && Blocks.SNOW.defaultBlockState().canSurvive(level, top)) {
+                    level.setBlock(top, Blocks.SNOW.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    snowed += natural(level.getBlockState(top.below())) ? 1 : 0;
+                }
+            }
+        }
+        test.assertTrue(snowed >= 200, "测试前提不成立：树冠上只积了 " + snowed + " 格雪");
+        groundwork(test, site, () -> {
+            BoundingBox ring = box.inflatedBy(margin, 0, margin);
+            test.assertTrue(logs(level, ring, box) == 0, "外圈还留着树");
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            int hanging = 0;
+            for (int x = land.minX(); x <= land.maxX(); x++) {
+                for (int z = land.minZ(); z <= land.maxZ(); z++) {
+                    for (int y = FLOOR + 1; y <= FLOOR + 30; y++) {
+                        BlockState state = level.getBlockState(pos.set(x, y, z));
+                        hanging += state.is(Blocks.SNOW) && !state.canSurvive(level, pos) ? 1 : 0;
+                    }
+                }
+            }
+            test.assertTrue(hanging == 0, "半空浮着 " + hanging + " 格雪");
+            int kept = 0;
+            for (BlockPos root : roots) {
+                if (!level.getBlockState(root).is(BlockTags.LOGS)) {
+                    continue;
+                }
+                kept++;
+                BlockPos top = root;
+                while (level.getBlockState(top.above()).is(BlockTags.LOGS)) {
+                    top = top.above();
+                }
+                test.assertTrue(natural(level.getBlockState(top.above())), "圈外剩了一根光杆：" + root.toShortString());
+            }
+            test.assertTrue(kept >= 10, "圈外的林子也被清了，只剩 " + kept + " 棵");
+            assertNoFloatingTrees(test, level, box.inflatedBy(margin + 8, 0, margin + 8), box);
+        });
+    }
+
     /**
      * 整片清树（镇，orch 12-16）：登记了 clearTrees 的聚落种类，占地里离屋远的空地（街上、城门口）和占地外那一圈的树
      * 也整棵清掉，不只是屋四周；圈外的树不动。
