@@ -1,0 +1,99 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:taoist_abbey",
+  "template": "meridian_wild_houses:stronghold/taoist_abbey",
+  "embed": "flat",
+  "entrance": [
+    14,
+    1,
+    4
+  ],
+  "door": false,
+  "max_slope": 10,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        14,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "altar",
+      "pos": [
+        14,
+        2,
+        23
+      ]
+    },
+    {
+      "name": "stage",
+      "pos": [
+        14,
+        1,
+        12
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        24,
+        1,
+        11
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        9,
+        1,
+        34
+      ]
+    },
+    {
+      "name": "counter",
+      "pos": [
+        3,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        18,
+        1,
+        37
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        22,
+        1,
+        37
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        26,
+        1,
+        37
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        14,
+        1,
+        -26
+      ]
+    }
+  ]
+}

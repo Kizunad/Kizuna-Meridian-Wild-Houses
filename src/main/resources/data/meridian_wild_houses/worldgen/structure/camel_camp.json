@@ -1,0 +1,75 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/desert",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:camel_camp",
+  "template": "meridian_wild_houses:wayside/camel_camp",
+  "embed": "flat",
+  "entrance": [
+    6,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "bed",
+      "pos": [
+        6,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        4,
+        1,
+        5
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        4,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        8,
+        1,
+        5
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        8,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        6,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        3,
+        1,
+        4
+      ]
+    }
+  ]
+}

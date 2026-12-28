@@ -1,0 +1,84 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:viper_den",
+  "template": "meridian_wild_houses:secret/viper_den",
+  "embed": "under",
+  "ground": 16,
+  "entrance": [
+    18,
+    12,
+    8
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "work",
+      "pos": [
+        8,
+        5,
+        25
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        8,
+        5,
+        15
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        13,
+        5,
+        13
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        14,
+        5,
+        26
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        17,
+        6,
+        26
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        10,
+        5,
+        25
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        18,
+        12,
+        8
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        17,
+        6,
+        26
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:bandit_fort",
+  "template": "meridian_wild_houses:stronghold/bandit_fort",
+  "embed": "flat",
+  "entrance": [
+    19,
+    1,
+    4
+  ],
+  "door": false,
+  "max_slope": 10,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        19,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        22,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        19,
+        5,
+        4
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        32,
+        9,
+        6
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        8,
+        1,
+        14
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        19,
+        3,
+        32
+      ]
+    },
+    {
+      "name": "stage",
+      "pos": [
+        20,
+        3,
+        31
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        23,
+        2,
+        33
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        4,
+        1,
+        23
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        4,
+        1,
+        27
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        31,
+        1,
+        13
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        34,
+        1,
+        13
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        31,
+        1,
+        19
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        34,
+        1,
+        19
+      ]
+    },
+    {
+      "name": "stall",
+      "pos": [
+        33,
+        1,
+        26
+      ]
+    },
+    {
+      "name": "stall",
+      "pos": [
+        33,
+        1,
+        30
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        19,
+        1,
+        -26
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        -26,
+        1,
+        20
+      ]
+    },
+    {
+      "name": "cell",
+      "pos": [
+        5,
+        1,
+        12
+      ]
+    }
+  ]
+}

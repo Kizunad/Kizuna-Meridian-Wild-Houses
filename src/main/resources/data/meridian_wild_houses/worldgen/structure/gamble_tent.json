@@ -1,0 +1,75 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:gamble_tent",
+  "template": "meridian_wild_houses:wayside/gamble_tent",
+  "embed": "flat",
+  "entrance": [
+    4,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 4,
+  "anchors": [
+    {
+      "name": "counter",
+      "pos": [
+        4,
+        1,
+        5
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        5,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        6,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        6,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        6,
+        1,
+        6
+      ]
+    }
+  ]
+}

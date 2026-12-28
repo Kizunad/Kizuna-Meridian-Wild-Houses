@@ -1,0 +1,114 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/snowbound",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:ice_coffin",
+  "template": "meridian_wild_houses:secret/ice_coffin",
+  "embed": "cliff",
+  "ground": 1,
+  "entrance": [
+    10,
+    2,
+    6
+  ],
+  "door": false,
+  "max_slope": 6,
+  "anchors": [
+    {
+      "name": "altar",
+      "pos": [
+        10,
+        4,
+        16
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        17,
+        2,
+        20
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        12,
+        2,
+        13
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        6,
+        3,
+        13
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        10,
+        2,
+        6
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "frozen"
+  },
+  "hill": {
+    "front": 4,
+    "open_x": [
+      6,
+      14
+    ],
+    "roof": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      13,
+      11,
+      11,
+      9,
+      -1,
+      4,
+      8,
+      9,
+      9,
+      6,
+      -1,
+      8,
+      10,
+      11,
+      11,
+      9,
+      -1,
+      9,
+      11,
+      11,
+      11,
+      10,
+      -1,
+      9,
+      11,
+      11,
+      11,
+      10,
+      -1,
+      6,
+      9,
+      9,
+      9,
+      6,
+      -1
+    ]
+  }
+}

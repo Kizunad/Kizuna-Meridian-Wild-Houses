@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -45,11 +46,15 @@ public final class SettlementGroundwork {
     private static final int TREE_DEPTH = 48;
     /** 一棵树最多清这么多格，连成片的林子不一次清一座山。 */
     private static final int TREE_CAP = 4096;
+    /** 树根垫的土一团最多这么多格。 */
+    private static final int ROOT_SOIL = 12;
     /** 清树外圈边上的一棵树，树干、树冠再往外最多伸这么多格：这一圈的区块也要载入着才动工，不然砍一半。 */
     private static final int TREE_SPAN = 8;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE;
 
     private static final Map<ServerLevel, Set<String>> WAITING = new WeakHashMap<>();
+    /** 整完地还没补发光照的区块。 */
+    private static final java.util.SequencedSet<Relight> UNLIT = new LinkedHashSet<>();
     /** 整片清树的聚落种类：占地外扩几格以内的树都清（镇；见 {@link #clearWhole}）。 */
     private static final Map<net.minecraft.resources.Identifier, Integer> WHOLE = new java.util.concurrent.ConcurrentHashMap<>();
     private static final ArrayDeque<Job> RUNNING = new ArrayDeque<>();
@@ -61,17 +66,73 @@ public final class SettlementGroundwork {
     private static int ticks;
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("meridian_wild_houses");
     private static long markCpu;
-    private static final StringBuilder MARKS = new StringBuilder();
+    /** 这一刻记下的各段：名字、用时。只存数，真超时了才拼成字：头一回 String.format 要现载一串类，这笔钱会算进整地自己的账。 */
+    private static final String[] MARK_NAMES = new String[32];
+    private static final long[] MARK_NANOS = new long[MARK_NAMES.length];
+    private static int marks;
+    /** 开服后头一座聚落开工的那一刻记过账没有：现载类全落在这一刻，每次开服记一行。 */
+    private static boolean opened;
 
     /** 查超时用：上一次 mark（或这一刻开头）到现在这一段算 what 的，只记半毫秒以上的段。 */
     private static void mark(String what) {
         long now = cpu();
         long used = now - markCpu;
         markCpu = now;
-        if (used >= 500_000L) {
-            MARKS.append(what).append(' ').append(String.format("%.2f", used / 1e6)).append(" ms；");
+        if (used >= 500_000L && marks < MARK_NAMES.length) {
+            MARK_NAMES[marks] = what;
+            MARK_NANOS[marks++] = used;
         }
     }
+
+    private static String marked() {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < marks; i++) {
+            text.append(MARK_NAMES[i]).append(' ').append(String.format("%.2f", MARK_NANOS[i] / 1e6)).append(" ms；");
+        }
+        return text.toString();
+    }
+
+    /**
+     * 开服时在后台走一遍开活要用的容器和算法，不碰世界。光把类载进来不够：{@code LongArrayList} 的构造器才牵出 {@code LongArrays}，
+     * 字符串拼接、布外圈也是头一回走到才现造类，不预演就全落在第一座聚落开活的那一刻。
+     */
+    static void rehearse() {
+        BoundingBox box = new BoundingBox(0, 0, 0, 8, 8, 8);
+        var house = new dev.kizuna.meridian.wildhouses.api.WildHouse("rehearsal", box, new BlockPos(4, 1, 0), Direction.NORTH, false);
+        var settlement = new WildSettlement("rehearsal", Identifier.fromNamespaceAndPath(WildHousesMod.MOD_ID, "rehearsal"),
+                BlockPos.ZERO, box, List.of(house));
+        area(settlement);
+        whole(settlement);
+        sweeps(settlement, ForeignLeaves.areas(settlement));
+        tile(settlement.id(), new ChunkPos(0, 0));
+        new Ring(null, box, 0, null, true).layOut(1);
+
+        var set = new LongOpenHashSet();
+        var queue = new LongArrayFIFOQueue();
+        var list = new it.unimi.dsi.fastutil.longs.LongArrayList();
+        for (int i = 0; i < 64; i++) {
+            set.add(i);
+            queue.enqueue(i);
+            list.add(i);
+        }
+        list.addAll(set);
+        for (long at : set) {
+            list.add(at);
+        }
+        while (!queue.isEmpty()) {
+            queue.dequeueLong();
+        }
+        queue.clear();
+        list.removeLong(list.size() - 1);
+        var held = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<it.unimi.dsi.fastutil.longs.LongArrayList>();
+        held.put(0, new it.unimi.dsi.fastutil.longs.LongArrayList(list));
+        held.remove(0);
+        var left = new java.util.BitSet();
+        left.set(0, 4);
+        left.nextSetBit(0);
+        left.clear(0);
+    }
+
 
     private SettlementGroundwork() {}
 
@@ -88,7 +149,7 @@ public final class SettlementGroundwork {
                 level.getMaxY(), chunk.getMaxBlockZ());
         Ledger ledger = Ledger.of(level);
         for (WildSettlement settlement : WildSettlements.all(level)) {
-            if (area(settlement).intersects(column) && !ledger.done(settlement.id())) {
+            if (area(level, settlement).intersects(column) && !ledger.done(settlement.id())) {
                 WAITING.computeIfAbsent(level, key -> new LinkedHashSet<>()).add(settlement.id());
             }
         }
@@ -97,13 +158,14 @@ public final class SettlementGroundwork {
     /** 每刻服务端跑完时调：按时间限推进整地。 */
     public static void tick(MinecraftServer server) {
         // 类还在后台预载时先不开工：头一回载类一刻要 8 ms（12-07 实测）。
-        if (RUNNING.isEmpty() && WAITING.isEmpty() || !ClassWarmup.ready()) {
+        if (RUNNING.isEmpty() && WAITING.isEmpty() && UNLIT.isEmpty() || !ClassWarmup.ready()) {
             return;
         }
         long began = System.nanoTime();
         long beganCpu = cpu();
         markCpu = beganCpu;
-        MARKS.setLength(0);
+        marks = 0;
+        boolean opening = false;
         SlowTickSampler.open((long) (2 * GroundSettings.current().tickMillis() * 1_000_000L));
         long deadline = began + GroundSettings.current().softNanos();
         for (ServerLevel level : server.getAllLevels()) {
@@ -117,11 +179,17 @@ public final class SettlementGroundwork {
                 var settlement = SettlementRegistry.of(level).byId(id);
                 if (settlement.isEmpty() || Ledger.of(level).done(id) || running(level, id)) {
                     iterator.remove();
-                } else if (whole(settlement.get()) || loaded(level, area(settlement.get()))) {
+                } else if (whole(settlement.get()) || loaded(level, area(level, settlement.get()))) {
                     // 整片清树的一小块一小块做，哪块载入做哪块，不用等齐。
                     iterator.remove();
+                    if (GrandStructure.of(level, settlement.get().kind()).isPresent()) {
+                        // 大件落的时候自己接过坡了，不整地。
+                        finish(level, settlement.get());
+                        continue;
+                    }
                     mark("等区块");
                     RUNNING.add(new Job(level, settlement.get()));
+                    opening = true;
                     mark("开活");
                 }
             }
@@ -143,17 +211,31 @@ public final class SettlementGroundwork {
             if (job.step(deadline)) {
                 RUNNING.removeFirst();
                 finish(job.level, job.settlement);
+                if (!whole(job.settlement)) {
+                    relight(job.level, job.area);
+                }
                 mark("记账");
             }
+        }
+        while (!UNLIT.isEmpty() && System.nanoTime() < deadline) {
+            Relight next = UNLIT.removeFirst();
+            if (has(next.level, next.pos.getMinBlockX(), next.pos.getMinBlockZ())) {
+                next.level.getChunkSource().getLightEngine().waitForPendingTasks(next.pos.x(), next.pos.z()).thenRunAsync(next, server);
+            }
+            mark("补光");
         }
         long used = System.nanoTime() - began;
         long usedCpu = cpu() - beganCpu;
         String stacks = SlowTickSampler.close();
+        if (opening && !opened) {
+            opened = true;
+            LOGGER.info("头一座聚落开工那一刻：{} ms CPU（墙钟 {} ms）", String.format("%.2f", usedCpu / 1e6), String.format("%.2f", used / 1e6));
+        }
         if (usedCpu > 2 * GroundSettings.current().tickMillis() * 1_000_000L) {
             // 开发环境另附主线程调用栈采样，直接指到慢在哪个调用上。
             mark("其余");
             LOGGER.warn("整地一刻超时：用了 {} ms CPU（墙钟 {} ms）；分段：{}{}", String.format("%.2f", usedCpu / 1e6),
-                    String.format("%.2f", used / 1e6), MARKS, stacks.isEmpty() ? "" : "\n" + stacks);
+                    String.format("%.2f", used / 1e6), marked(), stacks.isEmpty() ? "" : "\n" + stacks);
         }
         worstNanos = Math.max(worstNanos, used);
         worstCpuNanos = Math.max(worstCpuNanos, usedCpu);
@@ -165,10 +247,17 @@ public final class SettlementGroundwork {
     public static void clear() {
         RUNNING.clear();
         WAITING.clear();
+        UNLIT.clear();
+        opened = false;
     }
 
     private static boolean running(ServerLevel level, String id) {
-        return RUNNING.stream().anyMatch(job -> job.level == level && job.settlement.id().equals(id));
+        for (Job job : RUNNING) {
+            if (job.level == level && job.settlement.id().equals(id)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 测试和摸底用：还有正在整的，或者区块已载齐、下一刻就要整的。等区块的不算（那些可能永远等不到）。 */
@@ -181,7 +270,7 @@ public final class SettlementGroundwork {
         for (ServerLevel level : server.getAllLevels()) {
             for (String id : WAITING.getOrDefault(level, Set.of())) {
                 var settlement = SettlementRegistry.of(level).byId(id);
-                if (settlement.isPresent() && !Ledger.of(level).done(id) && loaded(level, area(settlement.get()))) {
+                if (settlement.isPresent() && !Ledger.of(level).done(id) && loaded(level, area(level, settlement.get()))) {
                     return true;
                 }
             }
@@ -262,8 +351,52 @@ public final class SettlementGroundwork {
         return settlement.bounds().inflatedBy(reach + TREE_SPAN);
     }
 
-    /** 整座做完：记账，一块块的记号不用再留。 */
+    /** 要等哪一片区块载入：大件太宽，等不到整座都载入，只等有锚点的那几处。 */
+    private static BoundingBox area(ServerLevel level, WildSettlement settlement) {
+        if (GrandStructure.of(level, settlement.kind()).isEmpty()) {
+            return area(settlement);
+        }
+        var house = settlement.houses().getFirst();
+        List<BlockPos> spots = new ArrayList<>();
+        spots.add(house.entrance());
+        house.anchors().forEach(anchor -> spots.add(anchor.pos()));
+        return BoundingBox.encapsulatingPositions(spots).orElseThrow().inflatedBy(TREE_SPAN);
+    }
+
+    /** 记下这片连光照得到的一圈，要给看得见的玩家补发光照。 */
+    private static void relight(ServerLevel level, BoundingBox box) {
+        for (int x = box.minX() - 15 >> 4; x <= box.maxX() + 15 >> 4; x++) {
+            for (int z = box.minZ() - 15 >> 4; z <= box.maxZ() + 15 >> 4; z++) {
+                UNLIT.add(new Relight(level, new ChunkPos(x, z)));
+            }
+        }
+    }
+
+    /**
+     * 把一个区块算好的光照发给看得见它的玩家。区块是连方块带光照一起发的，光照在另一条线程上慢慢算：
+     * 刚整完地就发出去的区块带的是旧光照，原版之后只给视野边上的玩家更新光照，近处的指望客户端跟着方块改动自己算，
+     * 可那些改动已经在区块里了，客户端不会再算，削低的地就一直是黑的。
+     */
+    private record Relight(ServerLevel level, ChunkPos pos) implements Runnable {
+        @Override
+        public void run() {
+            if (!has(level, pos.getMinBlockX(), pos.getMinBlockZ())) {
+                return;
+            }
+            List<net.minecraft.server.level.ServerPlayer> players = level.getChunkSource().chunkMap.getPlayers(pos, false);
+            if (players.isEmpty()) {
+                return;
+            }
+            var packet = new net.minecraft.network.protocol.game.ClientboundLightUpdatePacket(pos, level.getLightEngine(), null, null);
+            for (net.minecraft.server.level.ServerPlayer player : players) {
+                player.connection.send(packet);
+            }
+        }
+    }
+
+    /** 整座落定：先告诉登记过的内容仓，再记账，中途关服的下回重来。 */
     private static void finish(ServerLevel level, WildSettlement settlement) {
+        dev.kizuna.meridian.wildhouses.api.WildSites.settled(level, settlement);
         Ledger ledger = Ledger.of(level);
         if (whole(settlement)) {
             ledger.dropTiles(settlement.id());
@@ -278,7 +411,11 @@ public final class SettlementGroundwork {
             return List.of(settlement.bounds().inflatedBy(whole, 0, whole));
         }
         int margin = GroundSettings.current().reach();
-        return footprints.stream().map(box -> box.inflatedBy(margin, 0, margin)).toList();
+        List<BoundingBox> around = new ArrayList<>();
+        for (BoundingBox box : footprints) {
+            around.add(box.inflatedBy(margin, 0, margin));
+        }
+        return around;
     }
 
     private static boolean loaded(ServerLevel level, BoundingBox box) {
@@ -308,6 +445,8 @@ public final class SettlementGroundwork {
         private final BoundingBox area;
         private final List<BoundingBox> footprints;
         private final List<BoundingBox> sweeps;
+        /** 野外地点的结构；别的聚落为 null。开活在主线程上，这里不用 lambda 和流：头一回要现造类，一刻 13 ms。 */
+        private final SiteStructure site;
         private final List<Ring> rings = new ArrayList<>();
         private int footprint;
         private int cursor;
@@ -328,7 +467,8 @@ public final class SettlementGroundwork {
             this.settlement = settlement;
             this.area = area(settlement);
             this.footprints = ForeignLeaves.areas(settlement);
-            List<BoundingBox> all = sweeps(settlement, footprints);
+            this.site = SiteStructure.of(level, settlement.kind()).orElse(null);
+            List<BoundingBox> all = cut() ? forecourt() : sweeps(settlement, footprints);
             if (whole(settlement)) {
                 this.sweeps = tiles(all.getFirst());
                 this.left = new java.util.BitSet();
@@ -353,6 +493,35 @@ public final class SettlementGroundwork {
                 }
             }
             return tiles;
+        }
+
+        /** 嵌在崖里、贴在崖上、立在峰顶、跨在涧上的：山坡都留着。 */
+        private boolean cut() {
+            return site != null && (site.front() > 0 || site.embed() == SiteStructure.Embed.PEAK || site.embed() == SiteStructure.Embed.GORGE);
+        }
+
+        /** 桥：模板的正面朝哪边；不是桥的为 null。 */
+        private Direction bridge() {
+            return site != null && site.embed() == SiteStructure.Embed.SPAN ? settlement.houses().getFirst().facing() : null;
+        }
+
+        /** 要清树的：崖里的只清门前（入口所在一面、占地外几格以内），山上的树留着；贴崖的不清；峰顶、跨涧的和平地上一样清一圈。 */
+        private List<BoundingBox> forecourt() {
+            if (site.embed() == SiteStructure.Embed.PEAK || site.embed() == SiteStructure.Embed.GORGE) {
+                return sweeps(settlement, footprints);
+            }
+            if (site.embed() == SiteStructure.Embed.LEDGE) {
+                return List.of();
+            }
+            BoundingBox box = settlement.houses().getFirst().bounds();
+            net.minecraft.core.Direction out = settlement.houses().getFirst().facing();
+            int margin = GroundSettings.current().reach();
+            int x = out.getStepX();
+            int z = out.getStepZ();
+            return List.of(new BoundingBox(x > 0 ? box.maxX() + 1 : x < 0 ? box.minX() - margin : box.minX(), box.minY(),
+                    z > 0 ? box.maxZ() + 1 : z < 0 ? box.minZ() - margin : box.minZ(),
+                    x < 0 ? box.minX() - 1 : x > 0 ? box.maxX() + margin : box.maxX(), box.maxY(),
+                    z < 0 ? box.minZ() - 1 : z > 0 ? box.maxZ() + margin : box.maxZ()));
         }
 
         /** 眼下干得动：要读写的区块都载入着。整片清树的只看手上这块，手上没有就挑一块载入着的。 */
@@ -435,15 +604,16 @@ public final class SettlementGroundwork {
                     footprint++;
                 } else {
                     Ledger.of(level).finish(tile(settlement.id(), new ChunkPos(box.minX() >> 4, box.minZ() >> 4)));
+                    relight(level, box);
                     left.clear(footprint);
                     footprint = -1;
                 }
             }
             // 整片清树的是世界生成时自己整过地的（镇）：再逐屋接坡会把街面抹歪，外圈不做。
-            while (ring < footprints.size() && !WHOLE.containsKey(settlement.kind())) {
+            while (ring < footprints.size() && !WHOLE.containsKey(settlement.kind()) && !cut()) {
                 if (rings.size() <= ring) {
                     mark("清树");
-                    rings.add(new Ring(level, footprints.get(ring)));
+                    rings.add(new Ring(level, footprints.get(ring), site == null ? 0 : site.ground(), bridge(), site != null));
                     mark("外圈找出口");
                 }
                 boolean done = rings.get(ring).step(deadline, this);
@@ -515,13 +685,22 @@ public final class SettlementGroundwork {
                 return null;
             }
             BlockState state = level.getBlockState(pos.set(x, y, z));
-            if (state.is(BlockTags.LOGS) || natural(state)) {
+            if (trunk(state) || natural(state)) {
                 return pos.immutable();
             } else if (!state.isAir() && !state.canBeReplaced()) {
                 return null;
             }
         }
         return null;
+    }
+
+    /** 树干；巨型蘑菇的菌柄、菌盖连成一体，和树干一样整棵认。 */
+    static boolean trunk(BlockState state) {
+        return state.is(BlockTags.LOGS) || fungus(state);
+    }
+
+    private static boolean fungus(BlockState state) {
+        return state.is(Blocks.MUSHROOM_STEM) || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK);
     }
 
     /** 自然长的树叶：不持久（模板里的、玩家放的都是持久的）。 */
@@ -544,12 +723,15 @@ public final class SettlementGroundwork {
         private final LongArrayFIFOQueue crown = new LongArrayFIFOQueue();
         /** 树干已经找全，砍掉的格子都进了 crown。 */
         private boolean trunkDone;
+        /** 这棵是巨型蘑菇：只顺着蘑菇找，不串到挨着的树上去。 */
+        private final boolean mushroom;
 
         Feller(ServerLevel level, BlockPos at, Template own) {
             this.start = at.asLong();
             this.own = own;
             BlockState first = level.getBlockState(at);
-            if (first.is(BlockTags.LOGS)) {
+            this.mushroom = fungus(first);
+            if (trunk(first)) {
                 removed.add(start);
                 logs.enqueue(start);
             } else if (natural(first)) {
@@ -594,7 +776,7 @@ public final class SettlementGroundwork {
                         for (int dz = -1; dz <= 1; dz++) {
                             long next = BlockPos.offset(at, dx, dy, dz);
                             if (!removed.contains(next) && usable(level, next)
-                                    && level.getBlockState(BlockPos.of(next)).is(BlockTags.LOGS)) {
+                                    && same(level.getBlockState(BlockPos.of(next)))) {
                                 removed.add(next);
                                 logs.enqueue(next);
                             }
@@ -630,6 +812,10 @@ public final class SettlementGroundwork {
                 removed.add(start);
             }
             return true;
+        }
+
+        private boolean same(BlockState state) {
+            return mushroom ? fungus(state) : state.is(BlockTags.LOGS);
         }
 
         /**
@@ -671,9 +857,72 @@ public final class SettlementGroundwork {
             return;
         }
         BlockState state = level.getBlockState(pos);
-        if (state.is(BlockTags.LOGS) || natural(state)) {
+        if (trunk(state) || natural(state)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
             dropHangers(level, pos, own);
+            if (state.is(BlockTags.LOGS)) {
+                dropRootSoil(level, pos.below(), own);
+            }
+            bared(level, pos.getX(), pos.getZ());
+        }
+    }
+
+    /**
+     * 雪地里树冠清完了，底下那块没落过雪的地补上雪，不然白地里露出一片片树冠形状的绿草。占地里也补：地下的地点占地大半是露天的野地，
+     * 比模板高的树这时才砍；露天的地面、屋面盖上雪，和世界生成收尾那一遍积雪一样。
+     */
+    private static void bared(ServerLevel level, int x, int z) {
+        BlockPos above = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+        if (wooded(level, x, z) || !level.getBiome(above).value().shouldSnow(level, above)) {
+            return;
+        }
+        snow(level, x, above.getY() - 1, z, true);
+    }
+
+    /**
+     * 原版的大树在坡边、崖边会给悬空的那几根树干脚下各垫一块土，树砍了就剩一小团土浮着：树干脚下这团土不挨着别的实心格子就一并清掉。
+     * 四棵一组的树干一根根砍，砍到最后一根时才不挨着原木。
+     */
+    private static void dropRootSoil(ServerLevel level, BlockPos under, Template own) {
+        if (!level.getBlockState(under).is(BlockTags.SUBSTRATE_OVERWORLD)) {
+            return;
+        }
+        LongOpenHashSet clump = new LongOpenHashSet();
+        LongArrayFIFOQueue open = new LongArrayFIFOQueue();
+        clump.add(under.asLong());
+        open.enqueue(under.asLong());
+        while (!open.isEmpty()) {
+            long at = open.dequeueLong();
+            for (Direction side : Direction.values()) {
+                long next = BlockPos.offset(at, side);
+                BlockPos pos = BlockPos.of(next);
+                if (clump.contains(next)) {
+                    continue;
+                }
+                if (!has(level, pos.getX(), pos.getZ()) || own.inside(pos.getX(), pos.getY(), pos.getZ())) {
+                    return;
+                }
+                BlockState state = level.getBlockState(pos);
+                if (state.is(BlockTags.SUBSTRATE_OVERWORLD)) {
+                    // 大过树根能垫出来的，是真地面。
+                    if (clump.size() >= ROOT_SOIL) {
+                        return;
+                    }
+                    clump.add(next);
+                    open.enqueue(next);
+                } else if (!state.isAir() && !state.canBeReplaced() && !natural(state)) {
+                    return;
+                }
+            }
+        }
+        for (long at : clump) {
+            BlockPos pos = BlockPos.of(at);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+            BlockState above = level.getBlockState(pos.above());
+            // 土上长的草、积的雪跟着走；水不动。
+            if (!above.isAir() && above.canBeReplaced() && above.getFluidState().isEmpty()) {
+                level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), FLAGS);
+            }
         }
     }
 
@@ -718,6 +967,10 @@ public final class SettlementGroundwork {
         private final ServerLevel level;
         private final BoundingBox box;
         private final int floor;
+        /** 桥只收拾两头，两侧的河沟和岸不动：这是桥的走向；别的为 null，四面都收拾。 */
+        private final Direction along;
+        /** 独一处的地点：切进高坡的那几面再往外削，一格最多升一格。成村的不削，邻家屋脚会被挖空。 */
+        private final boolean alone;
         private final LongOpenHashSet exits = new LongOpenHashSet();
         private final List<long[]> cells = new ArrayList<>();
         private int cursor;
@@ -726,10 +979,12 @@ public final class SettlementGroundwork {
         private int exitColumn;
         private int laid;
 
-        Ring(ServerLevel level, BoundingBox box) {
+        Ring(ServerLevel level, BoundingBox box, int ground, Direction along, boolean alone) {
+            this.alone = alone;
+            this.along = along;
             this.level = level;
             this.box = box;
-            this.floor = box.minY();
+            this.floor = box.minY() + ground;
             this.exitColumn = box.minX();
         }
 
@@ -772,6 +1027,9 @@ public final class SettlementGroundwork {
         }
 
         private void add(int x, int z, int distance) {
+            if (along != null && (along.getAxis() == Direction.Axis.X ? z < box.minZ() || z > box.maxZ() : x < box.minX() || x > box.maxX())) {
+                return;
+            }
             cells.add(new long[] {x, z, distance, apron(x, z, distance) ? 1 : 0});
         }
 
@@ -788,7 +1046,7 @@ public final class SettlementGroundwork {
                 }
                 findExits(exitColumn++);
             }
-            int reach = settings.apronDepth() + settings.edgeBlend();
+            int reach = settings.apronDepth() + (alone ? Math.max(settings.edgeBlend(), settings.blendLimit()) : settings.edgeBlend());
             while (laid < reach) {
                 if (System.nanoTime() >= deadline) {
                     return false;
@@ -806,23 +1064,57 @@ public final class SettlementGroundwork {
                 if (own.inside(x, z)) {
                     continue;
                 }
+                if (distance <= settings.apronDepth() + settings.edgeBlend()) {
+                    crust(level, x, z);
+                }
                 if (cell[3] == 1) {
                     shape(level, x, z, floor, own, true);
                     continue;
                 }
                 // 出口正前方的平地外面从平地边起算，别处从占地边起算；接 edge_blend 格。
                 int step = front(x, z) ? distance - settings.apronDepth() : distance;
-                if (step < 1 || step > settings.edgeBlend()) {
+                if (step < 1 || step > settings.edgeBlend() && !alone) {
                     continue;
                 }
                 int natural = ground(level, x, z);
                 if (natural == Integer.MIN_VALUE || Math.abs(natural - floor) > settings.blendLimit()) {
                     continue;
                 }
-                int target = floor + Math.round((natural - floor) * (float) step / (settings.edgeBlend() + 1));
+                int from = edge(x, z, natural);
+                int target = step > settings.edgeBlend() ? natural : from + Math.round((natural - from) * (float) step / (settings.edgeBlend() + 1));
+                if (alone && target > from + step) {
+                    target = from + step;
+                }
+                // 清树的圈子外头只削露天的土坡，长着树的列留着，不然树冠悬空。
+                if (step > settings.edgeBlend() && (target == natural || wooded(level, x, z))) {
+                    continue;
+                }
                 shape(level, x, z, target, own, false);
             }
             return true;
+        }
+
+        /**
+         * 接坡从多高起：一般是地基那层。有地下部分的，占地里比地基高的土留着没削，就从最近那格占地边上的土面起，
+         * 不然占地外头削低了、里头还高着，沿边夹出一道沟。只在原地面也高的时候抬，不往上堆。
+         */
+        private int edge(int x, int z, int natural) {
+            if (floor == box.minY() || natural <= floor) {
+                return floor;
+            }
+            return Math.min(natural, banked(Math.clamp(x, box.minX(), box.maxX()), Math.clamp(z, box.minZ(), box.maxZ())));
+        }
+
+        /** 占地边上这一列从地基往上连着堆了多高的土石。屋檐、院墙不算土：照着它们抬，院子外头会围一圈直坎。 */
+        private int banked(int x, int z) {
+            int y = floor;
+            if (has(level, x, z)) {
+                BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+                while (y < level.getMaxY() && level.getBlockState(pos.set(x, y + 1, z)).is(BlockTags.OVERWORLD_CARVER_REPLACEABLES)) {
+                    y++;
+                }
+            }
+            return y;
         }
 
         /** 这一格在某个出口正前方（含两侧 apron_half_width 格）的延长线上。 */
@@ -843,6 +1135,25 @@ public final class SettlementGroundwork {
         }
     }
 
+    /** 这一列最高的一格是不是树。 */
+    private static boolean wooded(ServerLevel level, int x, int z) {
+        BlockState top = level.getBlockState(new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z));
+        return trunk(top) || top.is(BlockTags.LEAVES);
+    }
+
+    /** 岩浆池贴着屋子会把木头点着：外圈里露天的岩浆整列换成石头，池子别处不动。 */
+    private static void crust(ServerLevel level, int x, int z) {
+        if (!has(level, x, z)) {
+            return;
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+        while (y > level.getMinY() && level.getBlockState(pos.set(x, y, z)).is(Blocks.LAVA)) {
+            put(level, pos, Blocks.STONE.defaultBlockState());
+            y--;
+        }
+    }
+
     /** 一列的原地面：从地表往下跳过树、草、雪层，第一格有碰撞的高度；是水面或没载入返回最小值。 */
     static int ground(ServerLevel level, int x, int z) {
         if (!has(level, x, z)) {
@@ -855,7 +1166,7 @@ public final class SettlementGroundwork {
             if (!state.getFluidState().isEmpty()) {
                 return Integer.MIN_VALUE;
             }
-            if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.canBeReplaced()) {
+            if (trunk(state) || state.is(BlockTags.LEAVES) || state.canBeReplaced()) {
                 continue;
             }
             // 土路、耕地这类不满一格的也算地面。
@@ -880,6 +1191,7 @@ public final class SettlementGroundwork {
             return;
         }
         BlockState skin = level.getBlockState(pos.set(x, natural, z));
+        boolean snowy = level.getBlockState(pos.set(x, natural + 1, z)).is(Blocks.SNOW);
         if (natural > floor) {
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
             for (int y = top; y > floor; y--) {
@@ -896,6 +1208,23 @@ public final class SettlementGroundwork {
         }
         if (floor != natural) {
             put(level, pos.set(x, floor, z), skin.is(BlockTags.BASE_STONE_OVERWORLD) ? soil : skin);
+        }
+        snow(level, x, floor, z, snowy);
+    }
+
+    /**
+     * 雪地里整过的一列把雪盖回去。草皮记着自己顶上有没有雪，记错了会画成没染色的灰草，跟着顶上那格改对。
+     */
+    private static void snow(ServerLevel level, int x, int floor, int z, boolean snowy) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, floor + 1, z);
+        BlockState cover = Blocks.SNOW.defaultBlockState();
+        if (snowy && level.getBlockState(pos).isAir() && cover.canSurvive(level, pos)) {
+            put(level, pos, cover);
+        }
+        boolean covered = level.getBlockState(pos).is(BlockTags.SNOW);
+        BlockState ground = level.getBlockState(pos.set(x, floor, z));
+        if (ground.hasProperty(BlockStateProperties.SNOWY) && ground.getValue(BlockStateProperties.SNOWY) != covered) {
+            put(level, pos, ground.setValue(BlockStateProperties.SNOWY, covered));
         }
     }
 

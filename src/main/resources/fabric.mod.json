@@ -19,7 +19,8 @@
     "java": ">=25",
     "minecraft": "26.2",
     "fabricloader": ">=0.20.1",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "meridian_decor": "*"
   },
   "mixins": [
     "meridian_wild_houses.mixins.json"

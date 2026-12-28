@@ -1,0 +1,107 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/sandy",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:smuggler_yard",
+  "template": "meridian_wild_houses:stronghold/smuggler_yard",
+  "embed": "flat",
+  "entrance": [
+    17,
+    1,
+    19
+  ],
+  "door": false,
+  "max_slope": 6,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        17,
+        1,
+        19
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        21,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        12,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        4,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        4,
+        1,
+        12
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        14,
+        1,
+        20
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        6,
+        1,
+        24
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        2,
+        1,
+        24
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        2,
+        1,
+        22
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        12,
+        1,
+        -26
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        -26,
+        1,
+        13
+      ]
+    }
+  ]
+}

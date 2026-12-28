@@ -1,0 +1,51 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/swamp",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:hut_swamp",
+  "template": "meridian_wild_houses:wayside/hut_swamp",
+  "embed": "flat",
+  "entrance": [
+    4,
+    3,
+    7
+  ],
+  "door": false,
+  "max_slope": 4,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        4,
+        3,
+        7
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        5,
+        3,
+        8
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        2,
+        3,
+        9
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        3,
+        5
+      ]
+    }
+  ]
+}

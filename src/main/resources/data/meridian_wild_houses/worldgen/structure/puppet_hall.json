@@ -1,0 +1,154 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:puppet_hall",
+  "template": "meridian_wild_houses:secret/puppet_hall",
+  "embed": "cliff",
+  "ground": 5,
+  "entrance": [
+    8,
+    6,
+    5
+  ],
+  "door": false,
+  "max_slope": 6,
+  "anchors": [
+    {
+      "name": "work",
+      "pos": [
+        8,
+        6,
+        25
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        7,
+        6,
+        8
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        7,
+        6,
+        16
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        9,
+        6,
+        12
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        9,
+        6,
+        19
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        10,
+        7,
+        33
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        13,
+        6,
+        31
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        8,
+        6,
+        23
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        8,
+        6,
+        5
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        10,
+        7,
+        33
+      ]
+    }
+  ],
+  "hill": {
+    "front": 4,
+    "open_x": [
+      2,
+      14
+    ],
+    "roof": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      16,
+      18,
+      18,
+      16,
+      -1,
+      11,
+      13,
+      13,
+      11,
+      -1,
+      11,
+      13,
+      13,
+      11,
+      -1,
+      11,
+      13,
+      13,
+      11,
+      -1,
+      13,
+      13,
+      13,
+      13,
+      11,
+      13,
+      13,
+      13,
+      13,
+      11,
+      13,
+      13,
+      13,
+      13,
+      11,
+      12,
+      12,
+      12,
+      12,
+      11
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:quarry",
+  "template": "meridian_wild_houses:secret/quarry",
+  "embed": "cliff",
+  "ground": 1,
+  "entrance": [
+    15,
+    2,
+    1
+  ],
+  "door": false,
+  "max_slope": 6,
+  "anchors": [
+    {
+      "name": "work",
+      "pos": [
+        5,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        12,
+        2,
+        7
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        7,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        24,
+        8,
+        15
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        15,
+        2,
+        1
+      ]
+    }
+  ],
+  "hill": {
+    "front": 22,
+    "open_x": [
+      0,
+      30
+    ],
+    "roof": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      18,
+      18,
+      18,
+      18,
+      16,
+      17,
+      15,
+      18,
+      18,
+      19,
+      16,
+      17,
+      18,
+      15,
+      19,
+      18
+    ]
+  }
+}

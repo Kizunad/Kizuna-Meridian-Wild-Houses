@@ -80,7 +80,7 @@ public final class HamletStructure extends Structure implements WildStructure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        return check(context).stub();
+        return OldGround.keepOff(context, this, check(context).stub());
     }
 
     /** 本区块为什么能或不能放荒村：分布统计用，和真正生成走同一套判定、同一条随机序列。 */

@@ -1,0 +1,75 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/mountain",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:hermit_cliff",
+  "template": "meridian_wild_houses:secret/hermit_cliff",
+  "embed": "ledge",
+  "ground": 5,
+  "entrance": [
+    0,
+    6,
+    7
+  ],
+  "door": false,
+  "max_slope": 0,
+  "anchors": [
+    {
+      "name": "bed",
+      "pos": [
+        2,
+        6,
+        8
+      ]
+    },
+    {
+      "name": "altar",
+      "pos": [
+        11,
+        9,
+        7
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        19,
+        7,
+        6
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        12,
+        10,
+        4
+      ]
+    }
+  ],
+  "hill": {
+    "front": 9,
+    "roof": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      15,
+      16,
+      19,
+      20,
+      17,
+      19
+    ]
+  }
+}

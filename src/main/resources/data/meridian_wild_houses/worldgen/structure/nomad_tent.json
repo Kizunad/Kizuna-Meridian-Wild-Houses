@@ -1,0 +1,67 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/plains",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:nomad_tent",
+  "template": "meridian_wild_houses:wayside/nomad_tent",
+  "embed": "flat",
+  "entrance": [
+    6,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 4,
+  "anchors": [
+    {
+      "name": "work",
+      "pos": [
+        10,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        4,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        8,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        9,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        6,
+        1,
+        9
+      ]
+    }
+  ]
+}

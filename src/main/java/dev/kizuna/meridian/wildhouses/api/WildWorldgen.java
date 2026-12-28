@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public final class WildWorldgen {
     private static final Map<Identifier, Sites> SITES = new ConcurrentHashMap<>();
+    private static final List<Reserved> RESERVED = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private WildWorldgen() {}
 
@@ -103,6 +105,25 @@ public final class WildWorldgen {
      */
     public static void clearTrees(Identifier kind, int margin) {
         dev.kizuna.meridian.wildhouses.world.SettlementGroundwork.clearWhole(kind, margin);
+    }
+
+    /**
+     * 登记一片不让野外地点落上去的地（剧情据点这类不走原版结构生成、推算不到的）。给种子和一处的范围，压到了返回 true。
+     * 世界生成线程上会调，要线程安全、要快。模组初始化时登记。
+     */
+    public static void reserve(Reserved reserved) {
+        RESERVED.add(reserved);
+    }
+
+    /** 这处范围有没有被登记成不让落。世界生成线程上可调。 */
+    public static boolean reserved(long seed, BoundingBox bounds) {
+        return RESERVED.stream().anyMatch(reserved -> reserved.covers(seed, bounds));
+    }
+
+    /** 见 {@link #reserve}。 */
+    @FunctionalInterface
+    public interface Reserved {
+        boolean covers(long seed, BoundingBox bounds);
     }
 
     /** 区块中心的地表群系在不在结构的群系表里。世界生成线程上可调。 */

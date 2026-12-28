@@ -1,0 +1,124 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/waterside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:lotus_pavilion",
+  "template": "meridian_wild_houses:wayside/lotus_pavilion",
+  "embed": "shore",
+  "entrance": [
+    5,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 1,
+  "anchors": [
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        2,
+        9
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        5,
+        2,
+        11
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        7,
+        2,
+        9
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed"
+  },
+  "water": {
+    "from": [
+      0,
+      0,
+      2
+    ],
+    "to": [
+      10,
+      0,
+      12
+    ],
+    "piles": [
+      [
+        3,
+        0,
+        2
+      ],
+      [
+        3,
+        0,
+        4
+      ],
+      [
+        5,
+        0,
+        4
+      ],
+      [
+        2,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        4
+      ],
+      [
+        4,
+        0,
+        3
+      ],
+      [
+        6,
+        0,
+        4
+      ],
+      [
+        3,
+        0,
+        7
+      ],
+      [
+        7,
+        0,
+        7
+      ],
+      [
+        3,
+        0,
+        11
+      ],
+      [
+        7,
+        0,
+        11
+      ],
+      [
+        5,
+        0,
+        9
+      ]
+    ],
+    "bank": [
+      0,
+      1
+    ]
+  }
+}

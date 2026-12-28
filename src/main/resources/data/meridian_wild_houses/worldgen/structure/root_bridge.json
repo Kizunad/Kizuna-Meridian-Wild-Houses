@@ -1,0 +1,125 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/mountain",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:root_bridge",
+  "template": "meridian_wild_houses:secret/root_bridge",
+  "embed": "gorge",
+  "ground": 14,
+  "entrance": [
+    3,
+    15,
+    9
+  ],
+  "door": false,
+  "max_slope": 7,
+  "anchors": [
+    {
+      "name": "bed",
+      "pos": [
+        21,
+        13,
+        8
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        25,
+        13,
+        12
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        3,
+        15,
+        9
+      ]
+    }
+  ],
+  "hill": {
+    "front": 0,
+    "roof": [
+      13,
+      13,
+      13,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      -1,
+      -1,
+      -1,
+      -1,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      -1,
+      -1,
+      -1,
+      -1,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      -1,
+      -1,
+      -1,
+      -1,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      -1,
+      -1,
+      -1,
+      -1,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      13,
+      13,
+      13
+    ],
+    "open_x": [
+      14,
+      32
+    ]
+  }
+}

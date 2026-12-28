@@ -1,0 +1,35 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/jungle",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:tree_lookout",
+  "template": "meridian_wild_houses:wayside/tree_lookout",
+  "embed": "flat",
+  "entrance": [
+    4,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "seat",
+      "pos": [
+        6,
+        8,
+        4
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        3,
+        8,
+        3
+      ]
+    }
+  ]
+}

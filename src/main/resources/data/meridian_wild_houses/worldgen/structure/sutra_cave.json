@@ -1,0 +1,114 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:sutra_cave",
+  "template": "meridian_wild_houses:secret/sutra_cave",
+  "embed": "cliff",
+  "ground": 1,
+  "entrance": [
+    9,
+    2,
+    5
+  ],
+  "door": false,
+  "max_slope": 6,
+  "anchors": [
+    {
+      "name": "work",
+      "pos": [
+        8,
+        2,
+        14
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        11,
+        3,
+        22
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        9,
+        2,
+        5
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        15,
+        3,
+        28
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        15,
+        3,
+        28
+      ]
+    }
+  ],
+  "hill": {
+    "front": 4,
+    "open_x": [
+      4,
+      14
+    ],
+    "roof": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      5,
+      11,
+      13,
+      11,
+      -1,
+      6,
+      9,
+      9,
+      9,
+      5,
+      6,
+      9,
+      9,
+      9,
+      5,
+      6,
+      9,
+      9,
+      9,
+      5,
+      6,
+      9,
+      9,
+      9,
+      5,
+      6,
+      8,
+      8,
+      8,
+      -1,
+      6,
+      8,
+      8,
+      8,
+      3,
+      -1,
+      6,
+      6,
+      6,
+      -1
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:deserted_hamlet",
+  "template": "meridian_wild_houses:stronghold/deserted_hamlet",
+  "embed": "flat",
+  "entrance": [
+    23,
+    1,
+    13
+  ],
+  "door": false,
+  "max_slope": 10,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        23,
+        1,
+        13
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        9,
+        1,
+        12
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        29,
+        1,
+        15
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        5,
+        1,
+        26
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        27,
+        1,
+        11
+      ]
+    },
+    {
+      "name": "altar",
+      "pos": [
+        22,
+        1,
+        31
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        16,
+        1,
+        -26
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        -26,
+        1,
+        17
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        5,
+        1,
+        26
+      ]
+    }
+  ]
+}

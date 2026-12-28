@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -17,7 +16,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -67,13 +65,12 @@ public final class Neighbours {
      * 省掉群系不对的区块上整套地形取样；判定和原版对生成位置的那次检查用同一个谓词。
      */
     public static boolean biomeAtCenter(Structure.GenerationContext context) {
-        ChunkPos chunk = context.chunkPos();
-        int x = chunk.getMiddleBlockX();
-        int z = chunk.getMiddleBlockZ();
-        int y = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
-                context.heightAccessor(), context.randomState());
-        return context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
-                QuartPos.fromBlock(z), context.randomState().sampler()));
+        return context.validBiome().test(GeneratorTerrain.of(context).biome(context.chunkPos()));
+    }
+
+    /** 往外 reach 格以内粗看一遍，有没有一处群系合适：都不合适就不用细找地方。 */
+    static boolean biomeAround(Structure.GenerationContext context, int reach) {
+        return GeneratorTerrain.of(context).biomes(reach).stream().anyMatch(context.validBiome());
     }
 
     /**
@@ -82,11 +79,35 @@ public final class Neighbours {
      * 不像原版 exclusion_zone 那样连海上、山上的空候选也一并避开（那样会白白丢掉四分之一的位置）。
      */
     public static boolean clear(Structure.GenerationContext context, Structure self, int radius, int villageRadius) {
-        ChunkPos here = context.chunkPos();
         Registry<StructureSet> sets = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        // 同一组野外地点、同样的半径，答案一样：一个候选区块上几十种挨个试，只推算一遍。
+        Object asker = site(self)
+                ? sets.stream().filter(set -> contains(set, self)).findFirst().<Object>map(set -> set).orElse(self) : self;
+        return GeneratorTerrain.of(context).once(new Asked(asker, radius, villageRadius), () -> clear(context, sets, self, radius, villageRadius));
+    }
+
+    private record Asked(Object asker, int radius, int villageRadius) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Asked asked && asked.asker == asker && asked.radius == radius && asked.villageRadius == villageRadius;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(asker) * 31 * 31 + radius * 31 + villageRadius;
+        }
+    }
+
+    private static boolean clear(Structure.GenerationContext context, Registry<StructureSet> sets, Structure self, int radius, int villageRadius) {
+        ChunkPos here = context.chunkPos();
         for (Map.Entry<ResourceKey<StructureSet>, StructureSet> entry : sets.entrySet()) {
             StructureSet set = entry.getValue();
-            if (!onSurface(set)) {
+            // 野外地点让着聚落，聚落不让它：添一批小景不能挪动村子、驿站和镇的位置（路网也按那些位置推算）。
+            if (!onSurface(set) || !site(self) && sitesOnly(set)) {
+                continue;
+            }
+            // 大件稀少又占地宽，几十个区块里总有小景的候选点，挨个让就哪儿都放不下：小地点让大件（keepClear），大件不让它们。
+            if (self instanceof GrandStructure && sitesOnly(set) && !contains(set, self)) {
                 continue;
             }
             int reach = entry.getKey().equals(VILLAGES) ? villageRadius : Math.max(radius, EXTRA.getOrDefault(entry.getKey(), 0));
@@ -97,7 +118,8 @@ public final class Neighbours {
             if (set.placement() instanceof RandomSpreadStructurePlacement spread) {
                 starts = candidates(context, spread, here, reach);
             } else if (set.placement() instanceof SitePlacement sites) {
-                starts = sites.candidates(context.seed());
+                // 老存档里作废的不算，外扩出去的要算。
+                starts = sites.open(context.seed());
             } else {
                 continue;
             }
@@ -180,18 +202,22 @@ public final class Neighbours {
         return set.structures().stream().anyMatch(entry -> !BELOW.contains(entry.structure().value().step()));
     }
 
+    private static boolean sitesOnly(StructureSet set) {
+        return set.structures().stream().allMatch(entry -> site(entry.structure().value()));
+    }
+
+    /** 野外地点，含切成几块的大件。 */
+    private static boolean site(Structure structure) {
+        return structure instanceof SiteStructure || structure instanceof GrandStructure;
+    }
+
     private static boolean contains(StructureSet set, Structure structure) {
         return set.structures().stream().anyMatch(entry -> entry.structure().value() == structure);
     }
 
     /** 候选起点那里的地表群系能长出集里任一种结构。 */
     private static boolean biomeFits(Structure.GenerationContext context, StructureSet set, ChunkPos start) {
-        int x = start.getMiddleBlockX();
-        int z = start.getMiddleBlockZ();
-        int y = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
-                context.heightAccessor(), context.randomState());
-        Holder<Biome> biome = context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
-                QuartPos.fromBlock(z), context.randomState().sampler());
+        Holder<Biome> biome = GeneratorTerrain.of(context).biome(start);
         return set.structures().stream().anyMatch(entry -> entry.structure().value().biomes().contains(biome));
     }
 

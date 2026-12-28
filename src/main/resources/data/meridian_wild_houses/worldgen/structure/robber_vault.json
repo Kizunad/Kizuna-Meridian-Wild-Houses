@@ -1,0 +1,68 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:robber_vault",
+  "template": "meridian_wild_houses:secret/robber_vault",
+  "embed": "under",
+  "ground": 15,
+  "entrance": [
+    4,
+    11,
+    7
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "chest",
+      "pos": [
+        15,
+        6,
+        16
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        17,
+        6,
+        9
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        18,
+        6,
+        29
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        7,
+        7,
+        19
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        4,
+        11,
+        7
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        17,
+        6,
+        9
+      ]
+    }
+  ]
+}

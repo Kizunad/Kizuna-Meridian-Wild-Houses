@@ -1,0 +1,99 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/swamp",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:reed_hideout",
+  "template": "meridian_wild_houses:wayside/reed_hideout",
+  "embed": "shore",
+  "entrance": [
+    6,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 1,
+  "anchors": [
+    {
+      "name": "bed",
+      "pos": [
+        10,
+        1,
+        10
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        6,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        9,
+        1,
+        10
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed"
+  },
+  "water": {
+    "from": [
+      0,
+      0,
+      3
+    ],
+    "to": [
+      12,
+      0,
+      12
+    ],
+    "piles": [
+      [
+        1,
+        0,
+        4
+      ],
+      [
+        3,
+        0,
+        6
+      ],
+      [
+        6,
+        0,
+        5
+      ],
+      [
+        6,
+        0,
+        7
+      ],
+      [
+        11,
+        0,
+        7
+      ],
+      [
+        6,
+        0,
+        11
+      ],
+      [
+        11,
+        0,
+        11
+      ]
+    ],
+    "bank": [
+      0,
+      0
+    ]
+  }
+}

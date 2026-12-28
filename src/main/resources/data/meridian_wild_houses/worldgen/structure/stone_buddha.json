@@ -1,0 +1,45 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:stone_buddha",
+  "template": "meridian_wild_houses:wayside/stone_buddha",
+  "embed": "cliff",
+  "entrance": [
+    4,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "altar",
+      "pos": [
+        4,
+        1,
+        1
+      ]
+    }
+  ],
+  "hill": {
+    "front": 6,
+    "open_x": [
+      0,
+      8
+    ],
+    "roof": [
+      -1,
+      -1,
+      -1,
+      9,
+      9,
+      8,
+      9,
+      9,
+      7
+    ]
+  }
+}

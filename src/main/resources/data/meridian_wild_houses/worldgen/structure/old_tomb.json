@@ -1,0 +1,92 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:old_tomb",
+  "template": "meridian_wild_houses:secret/old_tomb",
+  "embed": "under",
+  "ground": 16,
+  "entrance": [
+    12,
+    6,
+    20
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "guard",
+      "pos": [
+        10,
+        6,
+        27
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        14,
+        6,
+        26
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        2,
+        6,
+        25
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        12,
+        5,
+        38
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        20,
+        6,
+        29
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        12,
+        6,
+        34
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        8,
+        18,
+        2
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        12,
+        6,
+        20
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        20,
+        6,
+        29
+      ]
+    }
+  ]
+}

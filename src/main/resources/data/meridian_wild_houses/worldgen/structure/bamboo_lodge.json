@@ -1,0 +1,54 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/humid",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:bamboo_lodge",
+  "template": "meridian_wild_houses:wayside/bamboo_lodge",
+  "embed": "flat",
+  "entrance": [
+    7,
+    2,
+    8
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        7,
+        2,
+        8
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        6,
+        2,
+        6
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        3,
+        2,
+        9
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        5,
+        2,
+        6
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed"
+  }
+}

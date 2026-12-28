@@ -240,6 +240,29 @@ public final class GroundworkGameTest {
         });
     }
 
+    /** 坡边的大树：悬空的树干脚下垫着的一团土跟树一起清掉。 */
+    @GameTest(maxTicks = TIMEOUT)
+    public void felledTreeTakesItsFloatingRootSoil(GameTestHelper test) {
+        Site site = build(test, "rootsoil", 1360, 0, (x, z) -> 0);
+        ServerLevel level = site.level();
+        BoundingBox box = site.box();
+        BlockPos floating = new BlockPos(box.minX() - 3, FLOOR + 4, box.minZ() + 2);
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (BlockPos root : BlockPos.betweenClosed(floating, floating.offset(1, 0, 1))) {
+            level.setBlock(root, Blocks.PODZOL.defaultBlockState(), flags);
+            for (int up = 1; up <= 5; up++) {
+                level.setBlock(root.above(up), Blocks.SPRUCE_LOG.defaultBlockState(), flags);
+            }
+        }
+        place(site);
+        groundwork(test, site, () -> {
+            test.assertTrue(logs(level, box.inflatedBy(4, 0, 4), box) == 0, "外圈还留着树");
+            for (BlockPos root : BlockPos.betweenClosed(floating, floating.offset(1, 0, 1))) {
+                test.assertTrue(level.getBlockState(root).isAir(), "树砍了，脚下的土还浮着：" + root.toShortString());
+            }
+        });
+    }
+
     /**
      * 整片清树（镇，orch 12-16）：登记了 clearTrees 的聚落种类，占地里离屋远的空地（街上、城门口）和占地外那一圈的树
      * 也整棵清掉，不只是屋四周；圈外的树不动。

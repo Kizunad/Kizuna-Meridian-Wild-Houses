@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * 开服时在后台把整地要走的类先定义好（12-07 实测：头一回开活，一刻 8 ms 全花在读 jar、定义类上）。
- * 本模组服务端的类（不含客户端和混入）全部定义一遍，不跑静态初始化；再载几个整地用到的 fastutil 类。
+ * 本模组服务端的类（不含客户端和混入）全部定义一遍，不跑静态初始化；再把整地开活要走的容器和算法预演一遍。
  * 预载没完之前整地不开工（{@link #ready()}）。
  */
 public final class ClassWarmup {
@@ -66,7 +66,7 @@ public final class ClassWarmup {
         // 整地每刻要走的几个类连上、校验、跑完静态初始化（只定义不连的话，头一回开活、头一回布外圈仍在主线程上连类：
         // 12-10 整仓实测开活一刻 12.58 ms、布外圈 4.75 ms）。这几个类的静态字段只是空容器和日志，不碰世界。
         for (String name : List.of(PACKAGE_DOTS + "SettlementGroundwork", PACKAGE_DOTS + "SettlementGroundwork$Job",
-                PACKAGE_DOTS + "SettlementGroundwork$Ring", PACKAGE_DOTS + "SettlementGroundwork$Feller",
+                PACKAGE_DOTS + "SettlementGroundwork$Ring", PACKAGE_DOTS + "SettlementGroundwork$Relight", PACKAGE_DOTS + "SettlementGroundwork$Feller",
                 PACKAGE_DOTS + "ForeignLeaves", PACKAGE_DOTS + "GroundSettings")) {
             try {
                 Class.forName(name, true, loader);
@@ -81,6 +81,11 @@ public final class ClassWarmup {
             } catch (Throwable ignored) {
                 // 少一个不碍事，只是那一刻慢一点
             }
+        }
+        try {
+            SettlementGroundwork.rehearse();
+        } catch (Throwable error) {
+            LOGGER.warn("整地预演没走完，头一座聚落开工那一刻会慢一点", error);
         }
         LOGGER.info("预载类：{} 个，用了 {} ms", loaded, (System.nanoTime() - began) / 1_000_000);
     }

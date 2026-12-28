@@ -1,0 +1,124 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:wind_cave",
+  "template": "meridian_wild_houses:secret/wind_cave",
+  "embed": "cliff",
+  "ground": 1,
+  "entrance": [
+    12,
+    2,
+    7
+  ],
+  "door": false,
+  "max_slope": 6,
+  "anchors": [
+    {
+      "name": "stage",
+      "pos": [
+        12,
+        3,
+        18
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        14,
+        2,
+        29
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        12,
+        3,
+        32
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        12,
+        2,
+        7
+      ]
+    }
+  ],
+  "hill": {
+    "front": 4,
+    "open_x": [
+      6,
+      17
+    ],
+    "roof": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      8,
+      13,
+      13,
+      9,
+      -1,
+      -1,
+      6,
+      10,
+      11,
+      11,
+      11,
+      9,
+      -1,
+      10,
+      12,
+      13,
+      13,
+      13,
+      11,
+      -1,
+      11,
+      13,
+      13,
+      13,
+      13,
+      11,
+      9,
+      11,
+      13,
+      13,
+      13,
+      13,
+      11,
+      9,
+      7,
+      12,
+      13,
+      13,
+      11,
+      10,
+      -1,
+      -1,
+      8,
+      9,
+      9,
+      9,
+      -1,
+      -1,
+      -1,
+      -1,
+      5,
+      5,
+      -1,
+      -1,
+      -1
+    ]
+  }
+}

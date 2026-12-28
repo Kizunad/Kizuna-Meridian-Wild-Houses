@@ -35,7 +35,7 @@ public final class SettlementScenes implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (!System.getProperty(BuildgenSurvey.PROPERTY, "").isBlank()) {
+        if (!System.getProperty(BuildgenSurvey.PROPERTY, "").isBlank() || !System.getProperty(WildSiteScenes.PROPERTY, "").isBlank()) {
             return;
         }
         try (var world = context.worldBuilder().setUseConsistentSettings(false)

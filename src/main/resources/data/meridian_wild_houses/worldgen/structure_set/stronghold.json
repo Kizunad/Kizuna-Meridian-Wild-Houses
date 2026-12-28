@@ -1,0 +1,58 @@
+{
+  "structures": [
+    {
+      "structure": "meridian_wild_houses:ruined_temple",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:bandit_fort",
+      "weight": 8
+    },
+    {
+      "structure": "meridian_wild_houses:taoist_abbey",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:charnel_house",
+      "weight": 8
+    },
+    {
+      "structure": "meridian_wild_houses:beacon_tower",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:old_pass",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:arena_stage",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:plum_piles",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:sword_furnace",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:ruined_manor",
+      "weight": 7
+    },
+    {
+      "structure": "meridian_wild_houses:smuggler_yard",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:deserted_hamlet",
+      "weight": 6
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 90,
+    "separation": 30,
+    "salt": 1223173001
+  }
+}

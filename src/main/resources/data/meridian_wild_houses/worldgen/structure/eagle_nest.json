@@ -1,0 +1,82 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/mountain",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:eagle_nest",
+  "template": "meridian_wild_houses:secret/eagle_nest",
+  "embed": "peak",
+  "ground": 2,
+  "entrance": [
+    9,
+    3,
+    1
+  ],
+  "door": false,
+  "max_slope": 12,
+  "anchors": [
+    {
+      "name": "bed",
+      "pos": [
+        3,
+        3,
+        5
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        6,
+        10,
+        11
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        9,
+        10,
+        12
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        9,
+        3,
+        1
+      ]
+    }
+  ],
+  "hill": {
+    "front": 0,
+    "roof": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}

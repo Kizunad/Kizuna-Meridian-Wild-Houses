@@ -1,0 +1,51 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:relay_stable",
+  "template": "meridian_wild_houses:wayside/relay_stable",
+  "embed": "flat",
+  "entrance": [
+    16,
+    1,
+    8
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        16,
+        1,
+        8
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        7,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        11,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        16,
+        1,
+        10
+      ]
+    }
+  ]
+}

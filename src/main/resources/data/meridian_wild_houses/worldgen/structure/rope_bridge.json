@@ -1,0 +1,151 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/bridge",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:rope_bridge",
+  "template": "meridian_wild_houses:wayside/rope_bridge",
+  "embed": "span",
+  "entrance": [
+    2,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 1,
+  "anchors": [
+    {
+      "name": "spawn_out",
+      "pos": [
+        2,
+        1,
+        -26
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        2,
+        1,
+        46
+      ]
+    }
+  ],
+  "water": {
+    "from": [
+      0,
+      0,
+      4
+    ],
+    "to": [
+      4,
+      0,
+      16
+    ],
+    "piles": [
+      [
+        0,
+        0,
+        4
+      ],
+      [
+        1,
+        0,
+        4
+      ],
+      [
+        2,
+        0,
+        4
+      ],
+      [
+        3,
+        0,
+        4
+      ],
+      [
+        4,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        16
+      ],
+      [
+        1,
+        0,
+        16
+      ],
+      [
+        2,
+        0,
+        16
+      ],
+      [
+        3,
+        0,
+        16
+      ],
+      [
+        4,
+        0,
+        16
+      ],
+      [
+        0,
+        0,
+        5
+      ],
+      [
+        1,
+        0,
+        5
+      ],
+      [
+        3,
+        0,
+        5
+      ],
+      [
+        4,
+        0,
+        5
+      ],
+      [
+        0,
+        0,
+        15
+      ],
+      [
+        1,
+        0,
+        15
+      ],
+      [
+        3,
+        0,
+        15
+      ],
+      [
+        4,
+        0,
+        15
+      ]
+    ]
+  },
+  "span": {
+    "gap": [
+      7,
+      13
+    ],
+    "water_y": [
+      -24,
+      0
+    ],
+    "ends_diff": 1,
+    "dry": 5
+  }
+}

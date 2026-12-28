@@ -1,0 +1,67 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:old_pass",
+  "template": "meridian_wild_houses:stronghold/old_pass",
+  "embed": "flat",
+  "entrance": [
+    13,
+    1,
+    7
+  ],
+  "door": false,
+  "max_slope": 10,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        13,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        19,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        24,
+        8,
+        6
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        17,
+        8,
+        8
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        14,
+        1,
+        -26
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        14,
+        1,
+        38
+      ]
+    }
+  ]
+}

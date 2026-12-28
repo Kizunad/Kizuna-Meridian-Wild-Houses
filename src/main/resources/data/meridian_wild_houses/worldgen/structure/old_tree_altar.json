@@ -1,0 +1,35 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:old_tree_altar",
+  "template": "meridian_wild_houses:wayside/old_tree_altar",
+  "embed": "flat",
+  "entrance": [
+    5,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "seat",
+      "pos": [
+        1,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "altar",
+      "pos": [
+        5,
+        1,
+        3
+      ]
+    }
+  ]
+}

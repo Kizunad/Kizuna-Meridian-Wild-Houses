@@ -4,6 +4,7 @@
   "package": "dev.kizuna.meridian.wildhouses.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ChunkMapAccess",
     "ShutteredWindowMixin"
   ],
   "injectors": {

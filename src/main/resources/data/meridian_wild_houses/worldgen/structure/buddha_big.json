@@ -1,0 +1,636 @@
+{
+  "type": "meridian_wild_houses:grand",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:buddha_big",
+  "ground": 5,
+  "entrance": [
+    128,
+    6,
+    4
+  ],
+  "max_slope": 10,
+  "anchors": [
+    {
+      "name": "chest",
+      "pos": [
+        103,
+        14,
+        81
+      ]
+    },
+    {
+      "name": "altar_in",
+      "pos": [
+        95,
+        14,
+        81
+      ]
+    },
+    {
+      "name": "relic",
+      "pos": [
+        95,
+        15,
+        79
+      ]
+    },
+    {
+      "name": "altar",
+      "pos": [
+        120,
+        6,
+        28
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        137,
+        7,
+        27
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        128,
+        6,
+        4
+      ]
+    }
+  ],
+  "site": {
+    "size": [
+      240,
+      112,
+      144
+    ],
+    "outline": [
+      "00000000000000000000000003ffffffffffffff00000000000000000000",
+      "00000000000000000000000003ffffffffffffff00000000000000000000",
+      "00000000000000000000000003ffffffffffffff00000000000000000000",
+      "00000000000000000000000007ffffffffffffff00000000000000000000",
+      "00000000000000000000000007ffffffffffffff00000000000000000000",
+      "0000000000000000000000000fffffffffffffff00000000000000000000",
+      "0000000000000000000000000fffffffffffffff00000000000000000000",
+      "0000000000000000000000001fffffffffffffff00000000000000000000",
+      "0000000000000000000000001fffffffffffffff00000000000000000000",
+      "0000000000000000000000003fffffffffffffff00000000000000000000",
+      "0000000000000000000000003fffffffffffffff00000000000000000000",
+      "0000000000000000000000003fffffffffffffff00000000000000000000",
+      "0000000000000000000000003fffffffffffffff00000000000000000000",
+      "0000000000000000000000001fffffffffffffff00000000000000000000",
+      "0000000000000000000000000ffffffffffffffe00000000000000000000",
+      "00000000000000000000000007fffffffffffffe00000000000000000000",
+      "00000000000000000000000001fffffffffffffe00000000000000000000",
+      "00000000600000000000000000ffffffffffffff00000000000030000000",
+      "00000001f800000000070000007fffffffffffff8000003fe003fe000000",
+      "00000003fe000000001f8000003fffffffffffff800000ffffffff000000",
+      "00000003ff800000003fc000003fffffffffffffc00001ffffffff8001f0",
+      "00000007fff0ffc0007fe000003fffffffffffffc00001ffffffffc003f8",
+      "001c000ffffffff801fff000003fffffffffffffe00003ffffffffc007fc",
+      "007f001fffffffff07fff800003ffffffffffffff0000fffffffffe01ffe",
+      "00ff803ffffffffffffffc00003ffffffffffffff800fffffffffff03fff",
+      "01ffe07fffffffffffffff00007ffffffffffffffc3fffffffffffffffff",
+      "03ffffffffffffffffffffff83ffffffffffffffffffffffffffffffffff",
+      "07ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "07fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff0",
+      "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffff0",
+      "01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffe0",
+      "00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffe0",
+      "00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffe0",
+      "00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "007fffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "007fffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "007fffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "007fffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "007fffffffffffffffffffffffffffffffffffffffffffffffffffffffe0",
+      "003fffffffffffffffffffffffffffffffffffffffffffffffffffffffe0",
+      "003fffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "003ff0ffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "000f803fffffffffffffffffffffffffffffffffffffffffffffffffff80",
+      "0000001fffffffffffffffffffffffffffffffffffffffffffffffffff00",
+      "0000000ffffffffffffffffffffffffffffffffffffffffffffffffffe00",
+      "00000007fffffffffffffffffffffffffffffffffffffffffffffffffc00",
+      "00000007fffffffffffffffffffffffffffffffffffffffffffffffff800",
+      "00000003fffffffffffffffffffffffffffffff1fffffffffffffffff800",
+      "00000001ffffffffffffffffffffffffffffffc07ffffffffffffffff000",
+      "00000001ffffffffffffffffffffffffffffff803ffffffffffffffff000",
+      "00000000ffffffffffffffffffffffffffffff003ff807ffffffffffe000",
+      "000000003fffffffffffffffffffffffffffff001ff001ffffffffffc000",
+      "000000000ffffffffffffffffffffffffffffe001fe0007fffffffef8000"
+    ],
+    "parts": [
+      {
+        "file": "meridian_wild_houses:buddha_big/0_0_0",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/1_0_0",
+        "offset": [
+          48,
+          0,
+          0
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/2_0_0",
+        "offset": [
+          96,
+          0,
+          0
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/3_0_0",
+        "offset": [
+          144,
+          0,
+          0
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/4_0_0",
+        "offset": [
+          192,
+          0,
+          0
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/0_0_1",
+        "offset": [
+          0,
+          0,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/1_0_1",
+        "offset": [
+          48,
+          0,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/2_0_1",
+        "offset": [
+          96,
+          0,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/3_0_1",
+        "offset": [
+          144,
+          0,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/4_0_1",
+        "offset": [
+          192,
+          0,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/0_0_2",
+        "offset": [
+          0,
+          0,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/1_0_2",
+        "offset": [
+          48,
+          0,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/2_0_2",
+        "offset": [
+          96,
+          0,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/3_0_2",
+        "offset": [
+          144,
+          0,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/4_0_2",
+        "offset": [
+          192,
+          0,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/0_1_1",
+        "offset": [
+          0,
+          48,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/1_1_1",
+        "offset": [
+          48,
+          48,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/2_1_1",
+        "offset": [
+          96,
+          48,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/3_1_1",
+        "offset": [
+          144,
+          48,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/4_1_1",
+        "offset": [
+          192,
+          48,
+          48
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/0_1_2",
+        "offset": [
+          0,
+          48,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/1_1_2",
+        "offset": [
+          48,
+          48,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/2_1_2",
+        "offset": [
+          96,
+          48,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/3_1_2",
+        "offset": [
+          144,
+          48,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/4_1_2",
+        "offset": [
+          192,
+          48,
+          96
+        ],
+        "size": [
+          48,
+          48,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/1_2_1",
+        "offset": [
+          48,
+          96,
+          48
+        ],
+        "size": [
+          48,
+          16,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/2_2_1",
+        "offset": [
+          96,
+          96,
+          48
+        ],
+        "size": [
+          48,
+          16,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/3_2_1",
+        "offset": [
+          144,
+          96,
+          48
+        ],
+        "size": [
+          48,
+          16,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/4_2_1",
+        "offset": [
+          192,
+          96,
+          48
+        ],
+        "size": [
+          48,
+          16,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/2_2_2",
+        "offset": [
+          96,
+          96,
+          96
+        ],
+        "size": [
+          48,
+          16,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/3_2_2",
+        "offset": [
+          144,
+          96,
+          96
+        ],
+        "size": [
+          48,
+          16,
+          48
+        ]
+      },
+      {
+        "file": "meridian_wild_houses:buddha_big/4_2_2",
+        "offset": [
+          192,
+          96,
+          96
+        ],
+        "size": [
+          48,
+          16,
+          48
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:road_pavilion",
+  "template": "meridian_wild_houses:wayside/road_pavilion",
+  "embed": "flat",
+  "entrance": [
+    3,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "seat",
+      "pos": [
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        5,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        0,
+        2,
+        0
+      ]
+    }
+  ]
+}

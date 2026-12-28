@@ -17,7 +17,7 @@ java {
 }
 
 dependencies {
-    // 只管结构和世界生成：除原版和 Fabric API 外不依赖任何 Meridian 仓，剧情等内容附属反过来调本仓的只读查询。
+    // 只管结构和世界生成：编译只要原版和 Fabric API；模板里用了陈设仓的方块，运行时硬依赖 meridian_decor。剧情等内容附属反过来调本仓的只读查询。
     minecraft libs.minecraft
     implementation libs.fabric.loader
     implementation libs.fabric.api
@@ -79,6 +79,16 @@ loom {
             if (providers.gradleProperty('wildBuildgen').isPresent()) {
                 vmArg "-Dmeridian.wildhouses.buildgen=${providers.gradleProperty('wildBuildgen').get()}"
                 vmArg "-Dmeridian.wildhouses.buildgen.label=${providers.gradleProperty('wildBuildgenLabel').getOrElse('run')}"
+            }
+            // 野外地点实拍：-PwildSites=tea_shed,ferry,… 时 WildSiteScenes 才真跑，-PwildSitesFrames 是出帧目录，-PwildSitesSeed 是种子。
+            if (providers.gradleProperty('wildSites').isPresent()) {
+                vmArg "-Dmeridian.wildhouses.sites=${providers.gradleProperty('wildSites').get()}"
+                vmArg "-Dmeridian.wildhouses.sites.frames=${providers.gradleProperty('wildSitesFrames').getOrElse('sites')}"
+                vmArg "-Dmeridian.wildhouses.sites.night=${providers.gradleProperty('wildSitesNight').isPresent()}"
+                // 普查：-PwildSites=all -PwildSitesCensus，每处两张截图，不拍片。
+                vmArg "-Dmeridian.wildhouses.sites.census=${providers.gradleProperty('wildSitesCensus').isPresent()}"
+                vmArg "-Dmeridian.wildhouses.sites.cut=${providers.gradleProperty('wildSitesCut').getOrElse('')}"
+                vmArg "-Dmeridian.wildhouses.sites.seed=${providers.gradleProperty('wildSitesSeed').getOrElse('20261223')}"
             }
             programArgs '--width', '1280', '--height', '720'
         }

@@ -1,0 +1,72 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/waterside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:raft_landing",
+  "template": "meridian_wild_houses:wayside/raft_landing",
+  "embed": "shore",
+  "ground": 1,
+  "entrance": [
+    6,
+    2,
+    0
+  ],
+  "door": false,
+  "max_slope": 1,
+  "anchors": [
+    {
+      "name": "work",
+      "pos": [
+        9,
+        2,
+        5
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        9,
+        2,
+        6
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        3,
+        2,
+        2
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed"
+  },
+  "water": {
+    "from": [
+      0,
+      0,
+      7
+    ],
+    "to": [
+      12,
+      0,
+      12
+    ],
+    "piles": [],
+    "bank": [
+      1,
+      1
+    ]
+  }
+}

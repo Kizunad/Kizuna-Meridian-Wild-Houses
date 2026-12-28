@@ -1,0 +1,67 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:roadside_kitchen",
+  "template": "meridian_wild_houses:wayside/roadside_kitchen",
+  "embed": "flat",
+  "entrance": [
+    5,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 4,
+  "anchors": [
+    {
+      "name": "counter",
+      "pos": [
+        4,
+        1,
+        5
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        5,
+        1,
+        5
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        8,
+        1,
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/mountain",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:broken_plankway",
+  "template": "meridian_wild_houses:secret/broken_plankway",
+  "embed": "ledge",
+  "ground": 8,
+  "entrance": [
+    1,
+    9,
+    5
+  ],
+  "door": false,
+  "max_slope": 0,
+  "anchors": [
+    {
+      "name": "chest",
+      "pos": [
+        27,
+        9,
+        9
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        5,
+        10,
+        7
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        1,
+        9,
+        5
+      ]
+    }
+  ],
+  "hill": {
+    "front": 7,
+    "roof": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      16,
+      17,
+      16,
+      15,
+      17,
+      15,
+      15,
+      16,
+      16,
+      17,
+      16,
+      15,
+      17,
+      15,
+      15,
+      16
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:stone_ship",
+  "template": "meridian_wild_houses:secret/stone_ship",
+  "embed": "under",
+  "ground": 20,
+  "entrance": [
+    25,
+    21,
+    1
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "altar",
+      "pos": [
+        15,
+        4,
+        34
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        18,
+        4,
+        35
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        15,
+        4,
+        31
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        25,
+        21,
+        1
+      ]
+    }
+  ]
+}

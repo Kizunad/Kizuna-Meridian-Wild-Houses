@@ -1,0 +1,68 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:water_palace",
+  "template": "meridian_wild_houses:secret/water_palace",
+  "embed": "under",
+  "ground": 14,
+  "entrance": [
+    13,
+    10,
+    6
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "stage",
+      "pos": [
+        13,
+        5,
+        22
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        4,
+        4,
+        12
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        20,
+        4,
+        31
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        10,
+        5,
+        31
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        13,
+        10,
+        6
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        4,
+        4,
+        12
+      ]
+    }
+  ]
+}

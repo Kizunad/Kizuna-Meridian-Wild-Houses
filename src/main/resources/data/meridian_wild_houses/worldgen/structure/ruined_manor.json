@@ -1,0 +1,185 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:ruined_manor",
+  "template": "meridian_wild_houses:stronghold/ruined_manor",
+  "embed": "flat",
+  "entrance": [
+    12,
+    1,
+    2
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "altar",
+      "pos": [
+        9,
+        1,
+        17
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        2,
+        1,
+        31
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        2,
+        1,
+        33
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        2,
+        1,
+        18
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        13,
+        1,
+        -26
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        -26,
+        1,
+        19
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        2,
+        1,
+        33
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        20,
+        -6,
+        40
+      ]
+    },
+    {
+      "name": "tunnel",
+      "pos": [
+        22,
+        -4,
+        27
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        28,
+        -5,
+        39
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        28,
+        -5,
+        39
+      ]
+    }
+  ],
+  "joined": {
+    "template": "meridian_wild_houses:stronghold/escape_tunnel",
+    "offset": [
+      18,
+      -10,
+      19
+    ],
+    "boxes": [
+      {
+        "from": [
+          0,
+          0,
+          0
+        ],
+        "to": [
+          12,
+          9,
+          44
+        ]
+      },
+      {
+        "from": [
+          3,
+          10,
+          3
+        ],
+        "to": [
+          6,
+          11,
+          7
+        ]
+      },
+      {
+        "from": [
+          4,
+          12,
+          3
+        ],
+        "to": [
+          5,
+          13,
+          7
+        ]
+      },
+      {
+        "from": [
+          3,
+          12,
+          5
+        ],
+        "to": [
+          6,
+          14,
+          5
+        ]
+      },
+      {
+        "from": [
+          1,
+          10,
+          36
+        ],
+        "to": [
+          9,
+          16,
+          44
+        ]
+      }
+    ]
+  }
+}

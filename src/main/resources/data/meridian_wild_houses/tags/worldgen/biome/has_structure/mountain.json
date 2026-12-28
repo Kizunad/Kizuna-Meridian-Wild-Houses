@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#meridian_wild_houses:has_structure/wayside",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_savanna",
+    "minecraft:snowy_slopes",
+    "minecraft:stony_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks"
+  ]
+}

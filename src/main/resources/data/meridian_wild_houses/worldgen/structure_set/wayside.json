@@ -1,0 +1,298 @@
+{
+  "structures": [
+    {
+      "structure": "meridian_wild_houses:tea_shed",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:road_pavilion",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:wayside_shrine",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:hunter_hut",
+      "weight": 8
+    },
+    {
+      "structure": "meridian_wild_houses:hermit_hut",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:herb_garden",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:stele_grove",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:ambush_site",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:old_battlefield",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:mass_graves",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:ferry",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:tea_shed_b",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:road_pavilion_b",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:wayside_shrine_b",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:hunter_hut_b",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:charcoal_kiln",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:woodcutter_hut",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:melon_shed",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:memorial_arch",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:boundary_stone",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:mountain_gate",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:old_tree_altar",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:escort_camp",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:chess_pine",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:storyteller_tree",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:bamboo_lodge",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:road_block",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:beggar_nest",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:gamble_tent",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:stone_buddha",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:hot_spring",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:sweet_well",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:bell_frame",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:peddler_cart",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:toll_gate",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:roadside_kitchen",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:sword_scar",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:pagoda_grove",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:giant_wheel",
+      "weight": 3
+    },
+    {
+      "structure": "meridian_wild_houses:bee_yard",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:fallow_field",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:courier_grave",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:salt_well",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:black_inn",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:dry_well",
+      "weight": 4
+    },
+    {
+      "structure": "meridian_wild_houses:tea_snow",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:hut_snow",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:tea_desert",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:pavilion_desert",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:camel_camp",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:tea_bamboo",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:pavilion_swamp",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:hut_swamp",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:nomad_tent",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:fisher_hut",
+      "weight": 8
+    },
+    {
+      "structure": "meridian_wild_houses:watermill",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:fishing_stage",
+      "weight": 8
+    },
+    {
+      "structure": "meridian_wild_houses:lantern_steps",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:raft_landing",
+      "weight": 8
+    },
+    {
+      "structure": "meridian_wild_houses:reed_hideout",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:duel_terrace",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:lotus_pavilion",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:fodder_yard",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:tree_lookout",
+      "weight": 12
+    },
+    {
+      "structure": "meridian_wild_houses:tea_terrace",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:relay_stable",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:logging_camp",
+      "weight": 5
+    },
+    {
+      "structure": "meridian_wild_houses:crossroad_sign",
+      "weight": 6
+    },
+    {
+      "structure": "meridian_wild_houses:stone_bridge",
+      "weight": 14
+    },
+    {
+      "structure": "meridian_wild_houses:stone_bridge_long",
+      "weight": 14
+    },
+    {
+      "structure": "meridian_wild_houses:rope_bridge",
+      "weight": 10
+    },
+    {
+      "structure": "meridian_wild_houses:rope_bridge_long",
+      "weight": 10
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 8,
+    "salt": 1223160701
+  }
+}

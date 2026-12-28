@@ -1,0 +1,51 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:road_block",
+  "template": "meridian_wild_houses:wayside/road_block",
+  "embed": "flat",
+  "entrance": [
+    5,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 4,
+  "anchors": [
+    {
+      "name": "guard",
+      "pos": [
+        6,
+        1,
+        5
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        9,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        2,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        5,
+        1,
+        -26
+      ]
+    }
+  ]
+}

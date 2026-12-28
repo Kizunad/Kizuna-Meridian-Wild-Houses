@@ -1,0 +1,68 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:twin_coffin",
+  "template": "meridian_wild_houses:secret/twin_coffin",
+  "embed": "under",
+  "ground": 15,
+  "entrance": [
+    10,
+    11,
+    6
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "chest",
+      "pos": [
+        4,
+        6,
+        28
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        6,
+        7,
+        30
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        13,
+        6,
+        28
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        8,
+        17,
+        3
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        10,
+        11,
+        6
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        6,
+        7,
+        30
+      ]
+    }
+  ]
+}

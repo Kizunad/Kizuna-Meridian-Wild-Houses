@@ -1,0 +1,54 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/blooming",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:herb_garden",
+  "template": "meridian_wild_houses:wayside/herb_garden",
+  "embed": "flat",
+  "entrance": [
+    3,
+    1,
+    6
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        3,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        6,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        6,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        2,
+        1,
+        8
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed"
+  }
+}

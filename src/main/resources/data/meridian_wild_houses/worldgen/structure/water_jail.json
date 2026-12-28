@@ -1,0 +1,76 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:water_jail",
+  "template": "meridian_wild_houses:secret/water_jail",
+  "embed": "under",
+  "ground": 13,
+  "entrance": [
+    4,
+    10,
+    5
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "bed",
+      "pos": [
+        4,
+        6,
+        12
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        14,
+        6,
+        18
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        6,
+        6,
+        10
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        9,
+        6,
+        17
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        4,
+        10,
+        5
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        2,
+        7,
+        12
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        2,
+        7,
+        12
+      ]
+    }
+  ]
+}

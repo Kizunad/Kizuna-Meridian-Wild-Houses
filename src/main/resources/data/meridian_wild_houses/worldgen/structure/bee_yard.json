@@ -1,0 +1,54 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/blooming",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:bee_yard",
+  "template": "meridian_wild_houses:wayside/bee_yard",
+  "embed": "flat",
+  "entrance": [
+    5,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 4,
+  "anchors": [
+    {
+      "name": "work",
+      "pos": [
+        7,
+        1,
+        7
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        6,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        7,
+        1,
+        9
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed"
+  }
+}

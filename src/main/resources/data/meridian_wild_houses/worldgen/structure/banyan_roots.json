@@ -1,0 +1,63 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/humid",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:banyan_roots",
+  "template": "meridian_wild_houses:secret/banyan_roots",
+  "embed": "under",
+  "ground": 10,
+  "entrance": [
+    11,
+    7,
+    6
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "bed",
+      "pos": [
+        7,
+        3,
+        17
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        13,
+        3,
+        12
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        11,
+        7,
+        6
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        18,
+        3,
+        15
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        18,
+        3,
+        15
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed"
+  }
+}

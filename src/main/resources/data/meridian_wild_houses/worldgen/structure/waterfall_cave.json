@@ -1,0 +1,81 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:waterfall_cave",
+  "template": "meridian_wild_houses:secret/waterfall_cave",
+  "embed": "cliff",
+  "ground": 1,
+  "entrance": [
+    6,
+    6,
+    5
+  ],
+  "door": false,
+  "max_slope": 6,
+  "anchors": [
+    {
+      "name": "stele",
+      "pos": [
+        6,
+        7,
+        15
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        0,
+        7,
+        10
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        0,
+        7,
+        10
+      ]
+    }
+  ],
+  "hill": {
+    "front": 3,
+    "open_x": [
+      0,
+      12
+    ],
+    "roof": [
+      13,
+      13,
+      13,
+      13,
+      11,
+      11,
+      11,
+      8,
+      11,
+      12,
+      11,
+      9,
+      11,
+      11,
+      11,
+      9,
+      8,
+      9,
+      9,
+      -1
+    ]
+  }
+}

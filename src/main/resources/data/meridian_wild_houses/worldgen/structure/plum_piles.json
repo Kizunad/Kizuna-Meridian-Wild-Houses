@@ -1,0 +1,75 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:plum_piles",
+  "template": "meridian_wild_houses:stronghold/plum_piles",
+  "embed": "flat",
+  "entrance": [
+    15,
+    1,
+    6
+  ],
+  "door": false,
+  "max_slope": 8,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        15,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "stage",
+      "pos": [
+        11,
+        1,
+        12
+      ]
+    },
+    {
+      "name": "walk",
+      "pos": [
+        10,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "walk",
+      "pos": [
+        16,
+        1,
+        22
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        18,
+        1,
+        5
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        17,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        10,
+        1,
+        -26
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:crossroad_sign",
+  "template": "meridian_wild_houses:wayside/crossroad_sign",
+  "embed": "flat",
+  "entrance": [
+    6,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 5,
+  "anchors": [
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        1,
+        9
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        9,
+        1,
+        10
+      ]
+    },
+    {
+      "name": "stele",
+      "pos": [
+        9,
+        1,
+        3
+      ]
+    }
+  ]
+}

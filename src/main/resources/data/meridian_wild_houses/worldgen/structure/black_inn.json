@@ -1,0 +1,100 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:black_inn",
+  "template": "meridian_wild_houses:wayside/black_inn",
+  "embed": "under",
+  "ground": 4,
+  "entrance": [
+    5,
+    5,
+    3
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        5,
+        5,
+        3
+      ]
+    },
+    {
+      "name": "counter",
+      "pos": [
+        7,
+        5,
+        8
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        12,
+        5,
+        3
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        12,
+        5,
+        7
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        5,
+        4
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        7,
+        5,
+        3
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        7,
+        5,
+        5
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        3,
+        1,
+        10
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        7,
+        5,
+        -26
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        3,
+        1,
+        10
+      ]
+    }
+  ]
+}

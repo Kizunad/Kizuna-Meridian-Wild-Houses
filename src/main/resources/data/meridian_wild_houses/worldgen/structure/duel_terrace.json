@@ -1,0 +1,80 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/waterside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:duel_terrace",
+  "template": "meridian_wild_houses:wayside/duel_terrace",
+  "embed": "shore",
+  "entrance": [
+    6,
+    1,
+    0
+  ],
+  "door": false,
+  "max_slope": 1,
+  "anchors": [
+    {
+      "name": "seat",
+      "pos": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        9,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "seat",
+      "pos": [
+        11,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "stage",
+      "pos": [
+        6,
+        2,
+        5
+      ]
+    }
+  ],
+  "setting": {
+    "climate": "thawed",
+    "mixed": true
+  },
+  "water": {
+    "from": [
+      0,
+      0,
+      9
+    ],
+    "to": [
+      12,
+      0,
+      10
+    ],
+    "piles": [],
+    "bank": [
+      0,
+      1
+    ]
+  }
+}

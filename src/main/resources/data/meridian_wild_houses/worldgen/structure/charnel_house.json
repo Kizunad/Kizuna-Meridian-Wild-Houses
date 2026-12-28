@@ -1,0 +1,59 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "settlement": "meridian_wild_houses:charnel_house",
+  "template": "meridian_wild_houses:stronghold/charnel_house",
+  "embed": "flat",
+  "entrance": [
+    3,
+    1,
+    3
+  ],
+  "door": false,
+  "max_slope": 8,
+  "anchors": [
+    {
+      "name": "door",
+      "pos": [
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "bed",
+      "pos": [
+        1,
+        1,
+        12
+      ]
+    },
+    {
+      "name": "work",
+      "pos": [
+        1,
+        1,
+        11
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        8,
+        1,
+        19
+      ]
+    },
+    {
+      "name": "spawn_out",
+      "pos": [
+        7,
+        1,
+        -26
+      ]
+    }
+  ]
+}

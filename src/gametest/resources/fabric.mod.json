@@ -9,7 +9,9 @@
       "dev.kizuna.meridian.wildhouses.SettlementSurveyGameTest",
       "dev.kizuna.meridian.wildhouses.GroundworkGameTest",
       "dev.kizuna.meridian.wildhouses.ShutteredWindowGameTest",
-      "dev.kizuna.meridian.wildhouses.world.SiteLedgerGameTest"
+      "dev.kizuna.meridian.wildhouses.world.SiteLedgerGameTest",
+      "dev.kizuna.meridian.wildhouses.world.OldGroundGameTest",
+      "dev.kizuna.meridian.wildhouses.world.WildSiteGameTest"
     ]
   },
   "depends": {

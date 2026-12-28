@@ -60,7 +60,8 @@ public final class ForeignLeaves {
                 level.getMaxY(), pos.getMaxBlockZ());
         int cleared = 0;
         for (WildSettlement settlement : WildSettlements.all(level)) {
-            if (settlement.bounds().intersects(column)) {
+            // 大件的轮廓外还是野地，那里的树留着；伸进轮廓的树叶没了树干，自己会枯。
+            if (settlement.bounds().intersects(column) && GrandStructure.of(level, settlement.kind()).isEmpty()) {
                 for (BoundingBox area : areas(settlement)) {
                     cleared += clear(level, chunk, area, column);
                 }

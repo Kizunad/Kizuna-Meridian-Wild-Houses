@@ -1,0 +1,76 @@
+{
+  "type": "meridian_wild_houses:site",
+  "biomes": "#meridian_wild_houses:has_structure/wayside",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "settlement": "meridian_wild_houses:buried_river",
+  "template": "meridian_wild_houses:secret/buried_river",
+  "embed": "under",
+  "ground": 22,
+  "entrance": [
+    22,
+    20,
+    7
+  ],
+  "door": false,
+  "max_slope": 3,
+  "anchors": [
+    {
+      "name": "guard",
+      "pos": [
+        10,
+        5,
+        17
+      ]
+    },
+    {
+      "name": "guard",
+      "pos": [
+        20,
+        5,
+        17
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        6,
+        5,
+        25
+      ]
+    },
+    {
+      "name": "chest",
+      "pos": [
+        20,
+        5,
+        25
+      ]
+    },
+    {
+      "name": "boss",
+      "pos": [
+        14,
+        5,
+        24
+      ]
+    },
+    {
+      "name": "entry",
+      "pos": [
+        22,
+        20,
+        7
+      ]
+    },
+    {
+      "name": "hidden",
+      "pos": [
+        6,
+        5,
+        25
+      ]
+    }
+  ]
+}
