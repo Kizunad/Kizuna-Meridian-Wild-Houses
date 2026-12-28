@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "dev.kizuna.meridian.wildhouses.StillPlants"
+    ],
     "fabric-gametest": [
       "dev.kizuna.meridian.wildhouses.SettlementGameTest",
       "dev.kizuna.meridian.wildhouses.SettlementSurveyGameTest",
