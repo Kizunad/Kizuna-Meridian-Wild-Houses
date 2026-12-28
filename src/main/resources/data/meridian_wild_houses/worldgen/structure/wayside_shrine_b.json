@@ -23,5 +23,16 @@
         1
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:idol_mountain_god",
+      "pos": [
+        1,
+        2,
+        1
+      ],
+      "facing": "north"
+    }
   ]
 }

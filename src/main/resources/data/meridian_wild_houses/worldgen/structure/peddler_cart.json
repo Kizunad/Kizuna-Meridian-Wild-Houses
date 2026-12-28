@@ -39,5 +39,16 @@
         4
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:cloth_awning_gable_slate",
+      "pos": [
+        3,
+        3,
+        4
+      ],
+      "facing": "north"
+    }
   ]
 }

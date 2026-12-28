@@ -39,5 +39,52 @@
         4
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:stele_fallen",
+      "pos": [
+        1,
+        1,
+        7
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:stele_leaning",
+      "pos": [
+        2,
+        1,
+        4
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:turtle_stele",
+      "pos": [
+        5,
+        1,
+        8
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:stele_twin",
+      "pos": [
+        8,
+        1,
+        4
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:stele_broken",
+      "pos": [
+        9,
+        1,
+        8
+      ],
+      "facing": "north"
+    }
   ]
 }

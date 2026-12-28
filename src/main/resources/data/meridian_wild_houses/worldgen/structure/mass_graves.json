@@ -39,5 +39,61 @@
         13
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:grave_board_split",
+      "pos": [
+        1,
+        1,
+        6
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:grave_board",
+      "pos": [
+        2,
+        1,
+        1
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:grave_board_cross",
+      "pos": [
+        3,
+        1,
+        7
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:grave_board_cross",
+      "pos": [
+        4,
+        1,
+        2
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:grave_board_split",
+      "pos": [
+        11,
+        1,
+        1
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:grave_board",
+      "pos": [
+        12,
+        1,
+        7
+      ],
+      "facing": "north"
+    }
   ]
 }

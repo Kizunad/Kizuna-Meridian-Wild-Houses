@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """把建筑窗口交的野外地点收进本仓：模板原样拷进来，按 anchors.json 写结构 JSON，再按下面的表写结构集。
 
-用法：scripts/import-sites.py <交付目录>（里面是 <名字>/<名字>.nbt 和 <名字>.anchors.json）
-不改模板里任何一格。权重、起伏、散布这些可调的数在下面的表里。
+用法：scripts/import-sites.py <交付目录> <props_catalog.json> [补过摆件的目录…]（里面是 <名字>/<名字>.nbt 和 <名字>.anchors.json）
+补过摆件的目录里有同名的（几个目录都有的取前头那个），模板和 anchors.json 都用它的。不改模板里任何一格。权重、起伏、散布这些可调的数在下面的表里。
 """
-import gzip, json, pathlib, shutil, struct, sys
+import json, pathlib, shutil, sys
+
+from nbt import blocks_of, read
+from props import accept, catalog
 
 # 每组一个结构集：散布格、最小间隔（区块）、盐，和各处的 名字：(权重, 允许的起伏)。常见的权重大。
 # 起伏：平地类是占地里的高差；崖壁类是山体最多差几格盖不住洞顶（差的由代码盖土）；地下类是上头那片地的高差。
@@ -38,7 +41,7 @@ SETS = {
     'secret': (160, 60, 1223173002, {
         'cave_abode': (10, 6), 'waterfall_cave': (8, 6), 'frost_cave': (6, 6), 'wreck_cave': (6, 6), 'puppet_hall': (6, 6),
         'cliff_ledge': (8, 0), 'old_tomb': (10, 3), 'sunken_palace': (6, 3), 'sunken_pagoda': (6, 2),
-        'buried_river': (6, 3), 'viper_den': (6, 3), 'sutra_cave': (6, 6), 'robber_vault': (6, 3), 'hidden_valley': (4, 1),
+        'buried_river': (6, 3), 'viper_den': (6, 3), 'sutra_cave': (6, 6), 'robber_vault': (6, 3), 'hidden_valley': (4, 3),
         'buddha_grotto': (6, 6), 'wind_cave': (6, 6), 'medicine_cave': (6, 6), 'ice_coffin': (5, 6), 'quarry': (6, 6),
         'quarry_colossus': (3, 6), 'water_jail': (6, 3), 'sand_tomb': (12, 3), 'twin_coffin': (6, 3),
         'spiral_well': (6, 3), 'ritual_pit': (5, 2), 'banyan_roots': (6, 3), 'hollow_tree': (6, 3), 'ghost_market': (4, 3),
@@ -50,8 +53,6 @@ SETS = {
 WITHHELD = {'quarry_colossus', 'stone_ship', 'sword_cliff', 'sword_cliff_big', 'buddha_big', 'lacquer_hut',
             # 贴在崖壁上的一类，还没在游戏里走通过。
             'cliff_ledge', 'broken_plankway', 'hermit_cliff', 'hanging_coffins',
-            # 四面直立石壁的一圈，落在平地上像个石桶，等外坡。
-            'hidden_valley',
             # 选址条件太苛刻，在世界里一直没找到落处，没见过长出来是什么样。
             'broken_bridge', 'quarry'}
 # 切成几块拼的大件奇观：名字：(权重, 轮廓边上离地面层最多差几格)。一份 set.json 加 parts/；全都没放行时不写结构集。
@@ -79,45 +80,16 @@ GORGES = ('root_bridge',)
 # 贴崖的：崖面从哪一排起；没列的是最后两排。
 FACES = {'broken_plankway': 7}
 CELL = 4  # 和 SiteHill.CELL 一致
+PROBLEMS = []
+# 这几处的点标的是碑和香炉本身，不是站人的地方，摆件正摆在上头。
+OBJECTS = {'stele_grove': 'stele', 'stone_buddha': 'altar'}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'src/main/resources/data/meridian_wild_houses'
 
 
-def nbt(path):
-    data, at = gzip.open(path).read(), 0
-
-    def take(fmt):
-        nonlocal at
-        value = struct.unpack_from('>' + fmt, data, at)[0]
-        at += struct.calcsize('>' + fmt)
-        return value
-
-    def text():
-        nonlocal at
-        size = take('H')
-        at += size
-        return data[at - size:at].decode()
-
-    def value(kind):
-        nonlocal at
-        if kind in (1, 2, 3, 4, 5, 6):
-            return take(' bhiqfd'[kind])
-        if kind == 8:
-            return text()
-        if kind == 9:
-            inner = take('b')
-            return [value(inner) for _ in range(take('i'))]
-        if kind == 10:
-            found = {}
-            while (inner := take('b')):
-                name = text()
-                found[name] = value(inner)
-            return found
-        return [take({7: 'b', 11: 'i', 12: 'q'}[kind]) for _ in range(take('i'))]
-
-    take('b')
-    text()
-    return value(10)
+def pick(source, name):
+    """这一处从哪个目录取。"""
+    return next((folder for folder in FURNISHED if (folder / name).is_dir()), source)
 
 
 def write(path, content):
@@ -157,8 +129,17 @@ EXTRA = {'bandit_fort': {'cell': [5, 1, 12]}}
 ENTRANCES = {'melon_shed': [1, 1, 0], 'hanging_coffins': [5, 1, 0]}
 
 
-def join(source, group, main, name, anchors):
+def furnish(name, given, size, blocks, offset=(0, 0, 0)):
+    """这份模板的摆件，换成主模板坐标；有毛病的攒着，最后一起报。"""
+    spots = {key: at for key, at in given['anchors'].items() if key not in ('plaque', 'trap', 'lever', 'secret_door', OBJECTS.get(name))}
+    kept, wrong = accept(name, given.get('props', []), size, blocks, spots | {'hidden': given.get('hidden', [])}, KNOWN)
+    PROBLEMS.extend(wrong)
+    return [{**prop, 'pos': [a + b for a, b in zip(prop['pos'], offset)]} for prop in kept]
+
+
+def join(source, group, main, name, anchors, props):
     """拼上去的模板：拷模板，写偏移和要写的盒子；它的功能点换成主模板坐标并进去，进口另叫 tunnel。"""
+    source = pick(source, name)
     given = json.loads((source / name / f'{name}.anchors.json').read_text())
     link = given['link']
     assert link['to'] == main and link['rotate'] == 'same' and min(link['offset'][0], link['offset'][2]) >= 0, name
@@ -166,6 +147,8 @@ def join(source, group, main, name, anchors):
     anchors += [{'name': 'tunnel' if key == 'entry' else key, 'pos': moved(pos)} for key, spots in given['anchors'].items()
                 if key not in ('plaque', 'trap', 'lever', 'secret_door') for pos in spots]
     anchors += [{'name': 'hidden', 'pos': moved(pos)} for pos in given.get('hidden', [])]
+    template = read(source / name / f'{name}.nbt')
+    props += furnish(name, given, template['size'], blocks_of(template), link['offset'])
     target = ROOT / f'structure/{group}/{name}.nbt'
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source / name / f'{name}.nbt', target)
@@ -174,7 +157,8 @@ def join(source, group, main, name, anchors):
 
 
 def bring(source, group, name, slope):
-    template = nbt(source / name / f'{name}.nbt')
+    given_from, source = source, pick(source, name)
+    template = read(source / name / f'{name}.nbt')
     given = json.loads((source / name / f'{name}.anchors.json').read_text())
     assert given['size'] == template['size'] and given['front'] == 'north' and not template['entities'], name
     if name in BACKED:
@@ -188,7 +172,7 @@ def bring(source, group, name, slope):
         embed = 'peak'
     if name in GORGES:
         embed = 'gorge'
-    blocks = {tuple(one['pos']): template['palette'][one['state']]['Name'] for one in template['blocks']}
+    blocks = blocks_of(template)
     assert not any('structure_' in block or block.endswith('jigsaw') for block in blocks.values()), name
     # 匾和机关是别的活用的说明，不是站人的点；hidden 是箱位，另记一个同位的标记。
     anchors = [{'name': key, 'pos': pos} for key, spots in given['anchors'].items() if key not in ('plaque', 'trap', 'lever', 'secret_door')
@@ -198,6 +182,7 @@ def bring(source, group, name, slope):
     # 漆寮的三棵漆树：人站在树下的格子；uncut 那棵不割，另起名。树脚下以后立木牌的格子也收。
     anchors += [{'name': 'tree_uncut' if i == given.get('uncut') else 'tree', 'pos': pos} for i, pos in enumerate(given.get('tree', []))]
     anchors += [{'name': key, 'pos': pos} for key in ('yard', 'marker') for pos in given.get(key, [])]
+    props = furnish(name, given, given['size'], blocks)
     # 入口在外头的算进口：山里的屋门不算。
     spots = given['anchors'].get('entry') or given['anchors'].get('door') or [[given['size'][0] // 2, ground + 1, 0]]
     # 没有门、要爬上去的，进口是爬上来站的那格。
@@ -239,7 +224,9 @@ def bring(source, group, name, slope):
         across = [x for x in range(given['size'][0]) if blocks.get((x, 0, given['size'][2] // 2), 'minecraft:air') == 'minecraft:air']
         structure['hill']['open_x'] = [across[0], across[-1]]
     if name in JOINED:
-        structure['joined'] = join(source, group, name, JOINED[name], anchors)
+        structure['joined'] = join(given_from, group, name, JOINED[name], anchors, props)
+    if props:
+        structure['props'] = props
     write(ROOT / f'worldgen/structure/{name}.json', structure)
     target = ROOT / f'structure/{group}/{name}.nbt'
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -252,23 +239,27 @@ def grand(source, name, slope):
     given = json.loads((source / name / 'set.json').read_text())
     assert given['front'] == 'north' and given['embed'] == 'flat', name
     width, _, depth = given['size']
-    written, parts = set(), []
+    written, parts, blocks = set(), [], {}
     folder = ROOT / f'grand/{name}'
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     for part in given['parts']:
         file = source / name / 'parts' / part['file']
-        template = nbt(file)
+        template = read(file)
         assert template['size'] == part['size'] and not template['entities'], part['file']
         # 大件的方块实体只认空的：带内容的要另写放法。
         assert all(set(block.get('nbt', {})) <= {'id'} for block in template['blocks']), part['file']
         written |= {(block['pos'][0] + part['offset'][0], block['pos'][2] + part['offset'][2]) for block in template['blocks']}
+        # 大件几百万格，写了摆件的才记，空的不记。
+        if given.get('props'):
+            blocks |= {tuple(a + b for a, b in zip(at, part['offset'])): block for at, block in blocks_of(template).items() if block != 'minecraft:air'}
         short = part['file'].removesuffix('.nbt').removeprefix(name + '_')
         shutil.copyfile(file, folder / f'{short}.nbt')
         parts.append({'file': f'meridian_wild_houses:{name}/{short}', 'offset': part['offset'], 'size': part['size']})
     outline = [f'{sum(1 << (width - 1 - x) for x in range(width) if (x, z) in written):0{width // 4}x}' for z in range(depth)]
     anchors = [{'name': key, 'pos': pos} for key, spots in given['anchors'].items() for pos in spots]
     anchors += [{'name': 'hidden', 'pos': pos} for pos in given.get('hidden', [])]
+    props = furnish(name, given, given['size'], blocks)
     write(ROOT / f'worldgen/structure/{name}.json', {
         'type': 'meridian_wild_houses:grand',
         'biomes': '#meridian_wild_houses:has_structure/' + (given.get('biome') or 'wayside'),
@@ -280,6 +271,7 @@ def grand(source, name, slope):
         'entrance': given['anchors']['entry'][0],
         'max_slope': slope,
         'anchors': anchors,
+        **({'props': props} if props else {}),
         'site': {'size': given['size'], 'outline': outline, 'parts': parts},
     })
     print('grand', name, given['size'], len(parts), '块', len(written), '列', len(anchors), '个锚点')
@@ -301,6 +293,10 @@ def main(source):
         grand(source, name, slope)
     if set(GRANDS) - WITHHELD:
         spread('wonder', *WONDER, GRANDS)
+    if PROBLEMS:
+        sys.exit('\n'.join(PROBLEMS))
 
 
+KNOWN = catalog(sys.argv[2])
+FURNISHED = [pathlib.Path(folder) for folder in sys.argv[3:]]
 main(pathlib.Path(sys.argv[1]))

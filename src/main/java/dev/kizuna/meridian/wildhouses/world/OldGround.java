@@ -51,8 +51,8 @@ public final class OldGround {
      * 结构判定放得下以后再过这一道，放不下的原样返回。只查真存档：推算用的虚拟种子没有存档，不查。
      * 世界生成线程、推算线程上可调。
      */
-    static Optional<Structure.GenerationStub> keepOff(Structure.GenerationContext context, Structure structure,
-                                                      Optional<Structure.GenerationStub> stub) {
+    public static Optional<Structure.GenerationStub> keepOff(Structure.GenerationContext context, Structure structure,
+                                                             Optional<Structure.GenerationStub> stub) {
         if (stub.isEmpty()) {
             return stub;
         }

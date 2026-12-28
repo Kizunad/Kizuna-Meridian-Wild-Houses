@@ -63,5 +63,25 @@
         9
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:hitching_post",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:hitching_post",
+      "pos": [
+        3,
+        1,
+        1
+      ],
+      "facing": "north"
+    }
   ]
 }

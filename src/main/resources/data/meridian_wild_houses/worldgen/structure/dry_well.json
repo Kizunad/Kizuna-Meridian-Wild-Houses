@@ -40,5 +40,16 @@
         7
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:well_windlass_broken",
+      "pos": [
+        1,
+        12,
+        3
+      ],
+      "facing": "north"
+    }
   ]
 }

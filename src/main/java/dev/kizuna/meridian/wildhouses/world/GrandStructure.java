@@ -3,6 +3,7 @@ package dev.kizuna.meridian.wildhouses.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.kizuna.meridian.decor.prop.PropPlacement;
 import dev.kizuna.meridian.wildhouses.WildHousesMod;
 import dev.kizuna.meridian.wildhouses.api.SiteFrame;
 import dev.kizuna.meridian.wildhouses.api.WildHouse;
@@ -53,6 +54,7 @@ public final class GrandStructure extends Structure implements WildStructure {
             Codec.intRange(0, 64).fieldOf("ground").forGetter(structure -> structure.ground),
             BlockPos.CODEC.fieldOf("entrance").forGetter(structure -> structure.entrance),
             WildHouse.Anchor.CODEC.listOf().optionalFieldOf("anchors", List.of()).forGetter(structure -> structure.anchors),
+            PropPlacement.CODEC.listOf().optionalFieldOf("props", List.of()).forGetter(structure -> structure.props),
             Codec.intRange(0, 14).optionalFieldOf("max_slope", 10).forGetter(structure -> structure.maxSlope),
             Codec.intRange(0, 32).optionalFieldOf("clearance_chunks", 13).forGetter(structure -> structure.clearance),
             Codec.intRange(0, 32).optionalFieldOf("village_clearance_chunks", 15).forGetter(structure -> structure.villageClearance)
@@ -63,18 +65,20 @@ public final class GrandStructure extends Structure implements WildStructure {
     private final int ground;
     private final BlockPos entrance;
     private final List<WildHouse.Anchor> anchors;
+    private final List<PropPlacement> props;
     private final int maxSlope;
     private final int clearance;
     private final int villageClearance;
 
     private GrandStructure(StructureSettings settings, Identifier settlement, GrandSite site, int ground, BlockPos entrance,
-                           List<WildHouse.Anchor> anchors, int maxSlope, int clearance, int villageClearance) {
+                           List<WildHouse.Anchor> anchors, List<PropPlacement> props, int maxSlope, int clearance, int villageClearance) {
         super(settings);
         this.settlement = settlement;
         this.site = site;
         this.ground = ground;
         this.entrance = entrance;
         this.anchors = List.copyOf(anchors);
+        this.props = List.copyOf(props);
         this.maxSlope = maxSlope;
         this.clearance = clearance;
         this.villageClearance = villageClearance;
@@ -93,6 +97,10 @@ public final class GrandStructure extends Structure implements WildStructure {
 
     List<WildHouse.Anchor> anchors() {
         return anchors;
+    }
+
+    List<PropPlacement> props() {
+        return props;
     }
 
     /** 这种聚落的大件结构；不是大件的为空。 */
@@ -237,8 +245,10 @@ public final class GrandStructure extends Structure implements WildStructure {
     @Override
     public void afterPlace(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
                            BoundingBox chunkBB, ChunkPos chunkPos, PiecesContainer pieces) {
-        ground(pieces.pieces()).ifPresent(piece ->
-                WildSites.furnishing(level, new SiteFrame(settlement, piece.origin(), piece.rotation()), chunkBB));
+        ground(pieces.pieces()).ifPresent(piece -> {
+            WildWorldgen.placeProps(level, chunkBB, piece.origin(), piece.rotation(), props);
+            WildSites.furnishing(level, new SiteFrame(settlement, piece.origin(), piece.rotation()), chunkBB);
+        });
         SettlementRegistry.recordLater(level, this, pieces.pieces());
     }
 

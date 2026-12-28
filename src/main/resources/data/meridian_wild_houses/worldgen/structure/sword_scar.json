@@ -31,5 +31,16 @@
         3
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:broken_sword_ground",
+      "pos": [
+        4,
+        1,
+        1
+      ],
+      "facing": "north"
+    }
   ]
 }

@@ -63,5 +63,25 @@
         3
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:cloth_awning_sag_ochre",
+      "pos": [
+        4,
+        2,
+        1
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:tea_shed_short_bench",
+      "pos": [
+        1,
+        1,
+        6
+      ],
+      "facing": "east"
+    }
   ]
 }

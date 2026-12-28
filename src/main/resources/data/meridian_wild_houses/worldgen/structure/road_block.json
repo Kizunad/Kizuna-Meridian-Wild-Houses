@@ -47,5 +47,16 @@
         -26
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:barricade_spiked_5",
+      "pos": [
+        3,
+        1,
+        4
+      ],
+      "facing": "north"
+    }
   ]
 }

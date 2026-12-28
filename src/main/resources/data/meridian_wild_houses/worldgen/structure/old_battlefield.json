@@ -39,5 +39,70 @@
         16
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:barricade_spiked_3",
+      "pos": [
+        3,
+        1,
+        9
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:halberd_broken",
+      "pos": [
+        6,
+        1,
+        11
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:halberd_broken",
+      "pos": [
+        8,
+        1,
+        6
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:halberd_broken_low",
+      "pos": [
+        12,
+        1,
+        10
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:halberd_broken_low",
+      "pos": [
+        14,
+        1,
+        7
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:barricade_spiked_5",
+      "pos": [
+        15,
+        1,
+        4
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:halberd_broken",
+      "pos": [
+        17,
+        1,
+        13
+      ],
+      "facing": "north"
+    }
   ]
 }

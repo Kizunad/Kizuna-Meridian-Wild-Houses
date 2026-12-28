@@ -872,7 +872,7 @@ public final class WildSiteGameTest {
                 BlockState have = level.getBlockState(info.pos());
                 if (info.state().isAir()) {
                     open.merge(BlockPos.asLong(info.pos().getX(), 0, info.pos().getZ()), info.pos().getY(), Math::max);
-                    if (!have.getCollisionShape(level, info.pos()).isEmpty()) {
+                    if (!have.getCollisionShape(level, info.pos()).isEmpty() && !prop(site, have)) {
                         wrong.add(info.pos().subtract(piece.origin()).toShortString() + " 该空着，是 " + have.getBlock().getDescriptionId());
                     }
                     continue;
@@ -883,6 +883,7 @@ public final class WildSiteGameTest {
                 tops.merge(BlockPos.asLong(info.pos().getX(), 0, info.pos().getZ()), info.pos().getY(), Math::max);
             }
         }
+        wrong.addAll(missing(level, site, piece, parts));
         if (!wrong.isEmpty()) {
             problems.add(site.settlement().getPath() + " 有 " + wrong.size() + " 格不对：" + wrong.stream().limit(5).toList());
         }
@@ -906,6 +907,28 @@ public final class WildSiteGameTest {
         if (bare > 0) {
             problems.add(site.settlement().getPath() + " 有 " + bare + " 列洞壳露在外头");
         }
+    }
+
+    /** 结构表里写着要另外摆的家什，占的是模板里的空格。表里没写的摆件照样算多出来的。 */
+    private static boolean prop(SiteStructure site, BlockState have) {
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(have.getBlock());
+        return site.props().stream().anyMatch(prop -> prop.id().equals(id));
+    }
+
+    /** 不抽签的家什件件都得在；拼上去的那几格盖着的不算。 */
+    private static List<String> missing(ServerLevel level, SiteStructure site, HousePiece piece, List<SitePart> parts) {
+        List<String> missing = new ArrayList<>();
+        for (var prop : site.props()) {
+            BlockPos at = piece.toWorld(prop.pos());
+            if (prop.chance() < 1 || prop.group().isPresent() || parts.stream().flatMap(part -> part.boxes().stream()).anyMatch(box -> box.isInside(at))) {
+                continue;
+            }
+            BlockState have = level.getBlockState(at);
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(have.getBlock()).equals(prop.id())) {
+                missing.add(prop.pos().toShortString() + " 没摆上 " + prop.id() + "，是 " + have.getBlock().getDescriptionId());
+            }
+        }
+        return missing;
     }
 
     /** 压在底下的草皮变成土、没处扎根的花草掉了：原版自己的变化，不算没落对。 */
@@ -974,7 +997,7 @@ public final class WildSiteGameTest {
                 for (int z = 0; z < template.getSize().getZ(); z++) {
                     BlockPos at = piece.toWorld(new BlockPos(x, y, z));
                     BlockState have = level.getBlockState(at);
-                    if (!have.isAir() && !have.is(Blocks.VINE)) {
+                    if (!have.isAir() && !have.is(Blocks.VINE) && !prop(site, have)) {
                         extra.add(at.immutable());
                     }
                 }
@@ -995,6 +1018,7 @@ public final class WildSiteGameTest {
                 }
             }
         }
+        wrong.addAll(missing(level, site, piece, List.of()));
         test.assertTrue(wrong.isEmpty(), site.settlement() + " 有 " + wrong.size() + " 格不对：" + wrong.stream().limit(6).toList());
         test.assertTrue(extra.isEmpty(), site.settlement() + " 地面以上多出 " + extra.size() + " 格："
                 + extra.stream().limit(6).map(at -> at.toShortString() + " " + level.getBlockState(at).getBlock().getDescriptionId()).toList());

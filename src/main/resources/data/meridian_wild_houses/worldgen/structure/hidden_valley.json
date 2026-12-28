@@ -7,61 +7,61 @@
   "settlement": "meridian_wild_houses:hidden_valley",
   "template": "meridian_wild_houses:secret/hidden_valley",
   "embed": "flat",
-  "ground": 2,
+  "ground": 4,
   "entrance": [
-    18,
-    3,
-    5
+    28,
+    5,
+    15
   ],
   "door": false,
-  "max_slope": 1,
+  "max_slope": 3,
   "anchors": [
     {
       "name": "door",
       "pos": [
-        18,
-        3,
-        23
+        28,
+        5,
+        33
       ]
     },
     {
       "name": "work",
       "pos": [
-        19,
-        3,
-        26
+        29,
+        5,
+        36
       ]
     },
     {
       "name": "boss",
       "pos": [
-        19,
-        3,
-        19
+        29,
+        5,
+        29
       ]
     },
     {
       "name": "entry",
       "pos": [
-        18,
-        3,
-        5
+        28,
+        5,
+        15
       ]
     },
     {
       "name": "chest",
       "pos": [
-        33,
-        3,
-        24
+        43,
+        5,
+        34
       ]
     },
     {
       "name": "hidden",
       "pos": [
-        33,
-        3,
-        24
+        43,
+        5,
+        34
       ]
     }
   ]

@@ -41,5 +41,16 @@
       9,
       7
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "meridian_decor:incense_burner_stone",
+      "pos": [
+        4,
+        1,
+        1
+      ],
+      "facing": "north"
+    }
+  ]
 }

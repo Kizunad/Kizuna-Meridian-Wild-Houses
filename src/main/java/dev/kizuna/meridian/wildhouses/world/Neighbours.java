@@ -2,6 +2,7 @@ package dev.kizuna.meridian.wildhouses.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.kizuna.meridian.wildhouses.api.SettlementSource;
 import dev.kizuna.meridian.wildhouses.api.SitePlacement;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -39,11 +40,19 @@ public final class Neighbours {
      */
     private static final Map<ResourceKey<StructureSet>, Integer> EXTRA = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** 单方面让着别的聚落的结构集：别的聚落看不见它。只在模组初始化时追加。 */
+    private static final Set<ResourceKey<StructureSet>> GIVING_WAY = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private Neighbours() {}
 
     /** 追加一个结构集的避让半径（区块），取已登记值和新值中较大的。 */
     public static void keepClear(ResourceKey<StructureSet> set, int chunks) {
         EXTRA.merge(set, chunks, Math::max);
+    }
+
+    /** 这个结构集让着别的聚落，别的聚落不为它挪位置。 */
+    public static void giveWay(ResourceKey<StructureSet> set) {
+        GIVING_WAY.add(set);
     }
 
     /**
@@ -100,8 +109,15 @@ public final class Neighbours {
 
     private static boolean clear(Structure.GenerationContext context, Registry<StructureSet> sets, Structure self, int radius, int villageRadius) {
         ChunkPos here = context.chunkPos();
+        // 自己是让着别人的那种时，离各家聚落要够自己登记的半径：聚落那边不看它，这段距离只有它自己留。
+        int ownReach = GIVING_WAY.stream().filter(key -> sets.getValue(key) != null && contains(sets.getValue(key), self))
+                .mapToInt(key -> EXTRA.getOrDefault(key, 0)).max().orElse(-1);
         for (Map.Entry<ResourceKey<StructureSet>, StructureSet> entry : sets.entrySet()) {
             StructureSet set = entry.getValue();
+            // 老存档里村子和驿站的位置早已推算出来、路也按它们规划了，后添的聚落不能把它们挤走。
+            if (ownReach < 0 && !site(self) && GIVING_WAY.contains(entry.getKey())) {
+                continue;
+            }
             // 野外地点让着聚落，聚落不让它：添一批小景不能挪动村子、驿站和镇的位置（路网也按那些位置推算）。
             if (!onSurface(set) || !site(self) && sitesOnly(set)) {
                 continue;
@@ -111,6 +127,9 @@ public final class Neighbours {
                 continue;
             }
             int reach = entry.getKey().equals(VILLAGES) ? villageRadius : Math.max(radius, EXTRA.getOrDefault(entry.getKey(), 0));
+            if (settlements(set)) {
+                reach = Math.max(reach, ownReach);
+            }
             if (reach <= 0) {
                 continue;
             }
@@ -204,6 +223,11 @@ public final class Neighbours {
 
     private static boolean sitesOnly(StructureSet set) {
         return set.structures().stream().allMatch(entry -> site(entry.structure().value()));
+    }
+
+    /** 有人住的那类：柴家村、驿站、镇、庄子，不含野外地点。 */
+    private static boolean settlements(StructureSet set) {
+        return !sitesOnly(set) && set.structures().stream().anyMatch(entry -> entry.structure().value() instanceof SettlementSource);
     }
 
     /** 野外地点，含切成几块的大件。 */

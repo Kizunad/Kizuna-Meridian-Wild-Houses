@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -31,6 +32,7 @@ public final class SettlementScenes implements FabricClientGameTest {
     private static final int REGISTER_TIMEOUT = 2400;
     private static final int SETTLE = 60;
     private static final int RELIEF = 48;
+    private static final int ROOM_REACH = 14;
     private static final int CHUNK_TIMEOUT = 1200;
 
     @Override
@@ -94,8 +96,54 @@ public final class SettlementScenes implements FabricClientGameTest {
         WildHouse house = settlement.houses().getFirst();
         BlockPos eye = house.outside().relative(house.facing(), 7).above(3);
         shoot(context, world, name + "-door-" + house.id(), eye, house.entrance(), yawToward(house.facing().getOpposite()), 12);
+        // 进门往屋里看，摆件齐不齐；夜里再看一遍灯。
+        for (String time : List.of("noon", "midnight")) {
+            host.runCommand("time set " + time);
+            for (WildHouse inside : settlement.houses()) {
+                String shot = name + "-in-" + time + "-" + inside.id();
+                int inward = yawToward(inside.facing().getOpposite());
+                List<BlockPos> room = host.computeOnServer(server -> room(server.overworld(), inside));
+                BlockPos near = room.getFirst();
+                BlockPos far = room.getLast();
+                shoot(context, world, shot, near, near, inward, 14);
+                if (!far.equals(near)) {
+                    shoot(context, world, shot + "-back", far, near, yawBetween(far, near), 14);
+                }
+                if (time.equals("noon")) {
+                    shoot(context, world, shot + "-roof", near, near, inward, -40);
+                }
+            }
+        }
+        host.runCommand("time set noon");
         WildSettlement found = settlement;
         return host.computeOnServer(server -> describe(server, found)) + "\n";
+    }
+
+    /**
+     * 屋里走得到、眼前没有东西挡着的站位，由门边到最里头。门板占着门那一格，镜头站进去只拍得到门板，所以从门里一格起算；
+     * 不往门外走，也不走出屋顶盖着的地方。没有门的棚子、井亭从入口起算。
+     */
+    private static List<BlockPos> room(ServerLevel level, WildHouse house) {
+        BlockPos door = house.entrance();
+        Direction inward = house.facing().getOpposite();
+        BlockPos first = house.door() ? door.relative(inward) : door;
+        List<BlockPos> reached = new ArrayList<>(List.of(first));
+        for (int i = 0; i < reached.size(); i++) {
+            for (Direction step : Direction.Plane.HORIZONTAL) {
+                BlockPos next = reached.get(i).relative(step);
+                int depth = (next.getX() - door.getX()) * inward.getStepX() + (next.getZ() - door.getZ()) * inward.getStepZ();
+                if (depth >= 1 && next.distManhattan(first) <= ROOM_REACH && !reached.contains(next)
+                        && level.getBlockState(next).getCollisionShape(level, next).isEmpty()
+                        && level.getBlockState(next.above()).isAir() && !level.canSeeSky(next)) {
+                    reached.add(next);
+                }
+            }
+        }
+        return reached;
+    }
+
+    private static int yawBetween(BlockPos from, BlockPos to) {
+        return (int) Math.round(Math.toDegrees(Math.atan2(from.getX() - to.getX(), to.getZ() - from.getZ())));
     }
 
     /** 远距离传送后先等客户端收到机位和被拍处的区块，再等渲染，否则第一张常是一片天。 */

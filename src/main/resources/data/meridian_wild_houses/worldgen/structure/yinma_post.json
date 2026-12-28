@@ -177,5 +177,1210 @@
     "min_village_distance_chunks": 9,
     "off_route_chance": 0.7
   },
-  "village_clearance_chunks": 9
+  "village_clearance_chunks": 9,
+  "props": [
+    {
+      "id": "meridian_decor:official_hat_chair",
+      "pos": [
+        54,
+        2,
+        6
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        53,
+        2,
+        7
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        55,
+        2,
+        7
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:open_ledger",
+      "pos": [
+        53,
+        3,
+        7
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:writing_set",
+      "pos": [
+        55,
+        3,
+        7
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        51,
+        2,
+        7
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        57,
+        2,
+        7
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:scroll_shelf",
+      "pos": [
+        57,
+        2,
+        12
+      ],
+      "facing": "west",
+      "group": "h1_wall",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:folding_screen",
+      "pos": [
+        57,
+        2,
+        12
+      ],
+      "facing": "west",
+      "group": "h1_wall",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:robe_rack",
+      "pos": [
+        47,
+        2,
+        10
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:square_stool",
+      "pos": [
+        48,
+        2,
+        12
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:hemp_sack_stack",
+      "pos": [
+        61,
+        2,
+        8
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:salt_sack_stack",
+      "pos": [
+        61,
+        2,
+        9
+      ],
+      "facing": "west",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:hemp_sack",
+      "pos": [
+        61,
+        2,
+        11
+      ],
+      "facing": "west",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:hitching_post",
+      "pos": [
+        45,
+        1,
+        16
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:feed_trough",
+      "pos": [
+        18,
+        1,
+        5
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:feed_trough",
+      "pos": [
+        22,
+        1,
+        5
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:feed_trough",
+      "pos": [
+        26,
+        1,
+        5
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:hemp_sack_stack",
+      "pos": [
+        34,
+        2,
+        10
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:hemp_sack",
+      "pos": [
+        34,
+        2,
+        11
+      ],
+      "facing": "west",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:woven_basket",
+      "pos": [
+        34,
+        2,
+        8
+      ],
+      "facing": "west",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:straw_broom",
+      "pos": [
+        33,
+        2,
+        5
+      ],
+      "facing": "south",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:hitching_post",
+      "pos": [
+        30,
+        1,
+        16
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:hitching_post",
+      "pos": [
+        32,
+        1,
+        16
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:box_bellows",
+      "pos": [
+        75,
+        1,
+        8
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:weapon_rack_filled",
+      "pos": [
+        81,
+        2,
+        9
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:weapon_rack",
+      "pos": [
+        81,
+        2,
+        11
+      ],
+      "facing": "east",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        83,
+        2,
+        12
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:square_stool",
+      "pos": [
+        84,
+        2,
+        12
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:square_stool",
+      "pos": [
+        82,
+        2,
+        12
+      ],
+      "facing": "east",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:tea_set",
+      "pos": [
+        83,
+        3,
+        12
+      ],
+      "facing": "north",
+      "group": "h3_table",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:oil_lamp",
+      "pos": [
+        83,
+        3,
+        12
+      ],
+      "facing": "north",
+      "group": "h3_table",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:wine_set",
+      "pos": [
+        83,
+        3,
+        12
+      ],
+      "facing": "north",
+      "group": "h3_table",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:hemp_sack",
+      "pos": [
+        86,
+        2,
+        8
+      ],
+      "facing": "west",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:firewood_pile",
+      "pos": [
+        78,
+        1,
+        15
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:firewood_pile",
+      "pos": [
+        77,
+        1,
+        15
+      ],
+      "facing": "south",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:chopping_block",
+      "pos": [
+        75,
+        1,
+        15
+      ],
+      "facing": "south",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        47,
+        2,
+        34
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        47,
+        2,
+        33
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        48,
+        2,
+        34
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        47,
+        2,
+        39
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        47,
+        2,
+        38
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        48,
+        2,
+        39
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        51,
+        2,
+        35
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        51,
+        2,
+        34
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        51,
+        2,
+        36
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:square_stool",
+      "pos": [
+        52,
+        2,
+        35
+      ],
+      "facing": "west",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        51,
+        2,
+        40
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        51,
+        2,
+        39
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        51,
+        2,
+        41
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:square_stool",
+      "pos": [
+        52,
+        2,
+        40
+      ],
+      "facing": "west",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:wine_set",
+      "pos": [
+        47,
+        3,
+        34
+      ],
+      "facing": "north",
+      "group": "h4_t1",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:tea_set",
+      "pos": [
+        47,
+        3,
+        34
+      ],
+      "facing": "north",
+      "group": "h4_t1",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:tea_set",
+      "pos": [
+        47,
+        3,
+        39
+      ],
+      "facing": "north",
+      "group": "h4_t2",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:clay_cup",
+      "pos": [
+        47,
+        3,
+        39
+      ],
+      "facing": "north",
+      "group": "h4_t2",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:wine_set",
+      "pos": [
+        51,
+        3,
+        35
+      ],
+      "facing": "north",
+      "group": "h4_t3",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:oil_lamp",
+      "pos": [
+        51,
+        3,
+        35
+      ],
+      "facing": "north",
+      "group": "h4_t3",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:tea_set",
+      "pos": [
+        51,
+        3,
+        40
+      ],
+      "facing": "north",
+      "group": "h4_t4",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:wine_set",
+      "pos": [
+        51,
+        3,
+        40
+      ],
+      "facing": "north",
+      "group": "h4_t4",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:shop_counter",
+      "pos": [
+        54,
+        2,
+        36
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:shop_counter",
+      "pos": [
+        54,
+        2,
+        37
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:shop_counter",
+      "pos": [
+        54,
+        2,
+        38
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:abacus",
+      "pos": [
+        54,
+        3,
+        37
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:open_ledger",
+      "pos": [
+        54,
+        3,
+        36
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:wine_jar_sealed",
+      "pos": [
+        56,
+        2,
+        32
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:wine_jar_stack",
+      "pos": [
+        56,
+        2,
+        33
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:wine_jar",
+      "pos": [
+        55,
+        2,
+        32
+      ],
+      "facing": "south",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:wine_jar_stack",
+      "pos": [
+        55,
+        2,
+        43
+      ],
+      "facing": "north",
+      "group": "h4_jar",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:hemp_sack_stack",
+      "pos": [
+        55,
+        2,
+        43
+      ],
+      "facing": "north",
+      "group": "h4_jar",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:stove_wok",
+      "pos": [
+        62,
+        2,
+        39
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:rice_jar",
+      "pos": [
+        62,
+        2,
+        37
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:firewood_pile",
+      "pos": [
+        62,
+        2,
+        35
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:woven_basket",
+      "pos": [
+        58,
+        2,
+        38
+      ],
+      "facing": "east",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:hemp_sack",
+      "pos": [
+        58,
+        2,
+        42
+      ],
+      "facing": "east",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:robe_rack",
+      "pos": [
+        46,
+        7,
+        36
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:dressing_table",
+      "pos": [
+        46,
+        7,
+        38
+      ],
+      "facing": "north",
+      "chance": 0.8
+    },
+    {
+      "id": "meridian_decor:robe_rack",
+      "pos": [
+        56,
+        7,
+        36
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:dressing_table",
+      "pos": [
+        56,
+        7,
+        38
+      ],
+      "facing": "west",
+      "chance": 0.8
+    },
+    {
+      "id": "meridian_decor:square_stool",
+      "pos": [
+        49,
+        7,
+        35
+      ],
+      "facing": "north",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:wine_jar_stack",
+      "pos": [
+        52,
+        1,
+        28
+      ],
+      "facing": "north",
+      "chance": 0.8
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        30,
+        1,
+        30
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        29,
+        1,
+        30
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        31,
+        1,
+        30
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        33,
+        1,
+        31
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        32,
+        1,
+        31
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        34,
+        1,
+        31
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:eight_immortals_table",
+      "pos": [
+        32,
+        1,
+        35
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        31,
+        1,
+        35
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:long_bench",
+      "pos": [
+        33,
+        1,
+        35
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:tea_set",
+      "pos": [
+        30,
+        2,
+        30
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:tea_set",
+      "pos": [
+        33,
+        2,
+        31
+      ],
+      "facing": "north",
+      "group": "h5_t2",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:oil_lamp",
+      "pos": [
+        33,
+        2,
+        31
+      ],
+      "facing": "north",
+      "group": "h5_t2",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:tea_set",
+      "pos": [
+        32,
+        2,
+        35
+      ],
+      "facing": "north",
+      "group": "h5_t3",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:clay_cup",
+      "pos": [
+        32,
+        2,
+        35
+      ],
+      "facing": "north",
+      "group": "h5_t3",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:steamer_stack",
+      "pos": [
+        26,
+        2,
+        36
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:stove_wok",
+      "pos": [
+        29,
+        1,
+        37
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:firewood_pile",
+      "pos": [
+        30,
+        1,
+        37
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:rice_jar",
+      "pos": [
+        31,
+        1,
+        37
+      ],
+      "facing": "north",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:chess_table",
+      "pos": [
+        23,
+        1,
+        35
+      ],
+      "facing": "north",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:shop_counter",
+      "pos": [
+        76,
+        2,
+        34
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:shop_counter",
+      "pos": [
+        77,
+        2,
+        34
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:shop_counter",
+      "pos": [
+        78,
+        2,
+        34
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:abacus",
+      "pos": [
+        77,
+        3,
+        34
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:open_ledger",
+      "pos": [
+        76,
+        3,
+        34
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:salt_sack_stack",
+      "pos": [
+        82,
+        2,
+        33
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:salt_sack",
+      "pos": [
+        82,
+        2,
+        34
+      ],
+      "facing": "west",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:hemp_sack_stack",
+      "pos": [
+        82,
+        2,
+        32
+      ],
+      "facing": "west"
+    },
+    {
+      "id": "meridian_decor:wine_jar_sealed",
+      "pos": [
+        74,
+        2,
+        31
+      ],
+      "facing": "south",
+      "group": "h6_wine",
+      "pick": 2
+    },
+    {
+      "id": "meridian_decor:wine_jar_stack",
+      "pos": [
+        75,
+        2,
+        31
+      ],
+      "facing": "south",
+      "group": "h6_wine",
+      "pick": 2
+    },
+    {
+      "id": "meridian_decor:clay_jar_painted",
+      "pos": [
+        76,
+        2,
+        31
+      ],
+      "facing": "south",
+      "group": "h6_wine",
+      "pick": 2
+    },
+    {
+      "id": "meridian_decor:woven_basket",
+      "pos": [
+        74,
+        2,
+        32
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:rice_jar",
+      "pos": [
+        74,
+        2,
+        36
+      ],
+      "facing": "east",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:square_stool",
+      "pos": [
+        77,
+        2,
+        36
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:hemp_sack",
+      "pos": [
+        74,
+        1,
+        29
+      ],
+      "facing": "north",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:offering_dishes",
+      "pos": [
+        9,
+        2,
+        30
+      ],
+      "facing": "north",
+      "group": "h7_front",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:incense_burner_table",
+      "pos": [
+        9,
+        2,
+        30
+      ],
+      "facing": "north",
+      "group": "h7_front",
+      "pick": 1
+    },
+    {
+      "id": "meridian_decor:straw_broom",
+      "pos": [
+        8,
+        2,
+        33
+      ],
+      "facing": "east",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:storm_lantern",
+      "pos": [
+        10,
+        2,
+        33
+      ],
+      "facing": "north",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:drum_on_stand",
+      "pos": [
+        5,
+        1,
+        31
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:rope_coil",
+      "pos": [
+        95,
+        2,
+        31
+      ],
+      "facing": "north",
+      "chance": 0.8
+    },
+    {
+      "id": "meridian_decor:water_vat",
+      "pos": [
+        92,
+        1,
+        30
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:woven_basket",
+      "pos": [
+        92,
+        1,
+        31
+      ],
+      "facing": "east",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:hitching_post",
+      "pos": [
+        98,
+        1,
+        29
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:fish_basket",
+      "pos": [
+        92,
+        2,
+        28
+      ],
+      "facing": "east",
+      "chance": 0.4
+    },
+    {
+      "id": "meridian_decor:shoulder_pole",
+      "pos": [
+        97,
+        1,
+        33
+      ],
+      "facing": "north",
+      "chance": 0.7
+    }
+  ]
 }

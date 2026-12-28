@@ -167,5 +167,34 @@
         12
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:chief_blade_stand",
+      "pos": [
+        22,
+        3,
+        32
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:chief_trophy_rack",
+      "pos": [
+        23,
+        2,
+        25
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:chief_arms_chain",
+      "pos": [
+        23,
+        2,
+        26
+      ],
+      "facing": "south"
+    }
   ]
 }

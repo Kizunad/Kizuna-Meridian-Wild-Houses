@@ -123,5 +123,25 @@
       5,
       -1
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "meridian_decor:healer_bamboo_stool",
+      "pos": [
+        10,
+        2,
+        10
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:oil_lamp",
+      "pos": [
+        13,
+        3,
+        14
+      ],
+      "facing": "west"
+    }
+  ]
 }

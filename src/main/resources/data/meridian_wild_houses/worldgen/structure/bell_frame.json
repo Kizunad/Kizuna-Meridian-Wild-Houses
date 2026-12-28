@@ -31,5 +31,25 @@
         0
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:bronze_bell_hung",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:bell_striker",
+      "pos": [
+        3,
+        3,
+        2
+      ],
+      "facing": "north"
+    }
   ]
 }

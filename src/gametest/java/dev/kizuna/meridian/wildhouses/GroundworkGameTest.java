@@ -142,7 +142,9 @@ public final class GroundworkGameTest {
     public void groundworkKeepsToItsTickLimit(GameTestHelper test) {
         List<Site> sites = new ArrayList<>();
         List<Double> worst = new ArrayList<>();
+        List<String> parts = new ArrayList<>();
         double[] slowest = {0};
+        String[] slowestParts = {""};
         int[] ticks = {0};
         Runnable next = () -> {
             Site site = slope(test, 40 * (sites.size() + 1));
@@ -162,15 +164,21 @@ public final class GroundworkGameTest {
             }
             // 每刻读一次就清零，读到的正好是上一刻的数；别的用例清零也只丢一刻。
             var stats = SettlementGroundwork.stats();
+            if (stats.worstCpuMillis() > slowest[0]) {
+                slowest[0] = stats.worstCpuMillis();
+                slowestParts[0] = SettlementGroundwork.worstParts();
+            }
             SettlementGroundwork.resetStats();
-            slowest[0] = Math.max(slowest[0], stats.worstCpuMillis());
             ticks[0] += stats.ticks();
             Site site = sites.getLast();
             if (SettlementGroundwork.done(site.level(), site.settlement().id())) {
-                LOGGER.info("整地计时第 {} 遍：{} 刻，最慢一刻 {} ms CPU", sites.size(), ticks[0], String.format("%.2f", slowest[0]));
+                LOGGER.info("整地计时第 {} 遍：{} 刻，最慢一刻 {} ms CPU；分段：{}", sites.size(), ticks[0],
+                        String.format("%.2f", slowest[0]), slowestParts[0]);
                 test.assertTrue(ticks[0] > 0, "整地没记到刻");
                 worst.add(slowest[0]);
+                parts.add(slowestParts[0]);
                 slowest[0] = 0;
+                slowestParts[0] = "";
                 ticks[0] = 0;
                 if (worst.size() < ROUNDS) {
                     next.run();
@@ -181,8 +189,8 @@ public final class GroundworkGameTest {
             test.assertTrue(worst.size() == ROUNDS, "整地还没做完，做完 " + worst.size() + " 遍");
             double limit = GroundSettings.current().tickMillis();
             List<Double> sorted = worst.stream().sorted().toList();
-            test.assertTrue(sorted.get(ROUNDS / 2) <= limit, "整地最慢一刻的中位数超过 " + limit + " ms CPU，各遍：" + worst);
-            test.assertTrue(sorted.getLast() <= 2 * limit, "整地有一刻超过时限的两倍（" + 2 * limit + " ms CPU），各遍：" + worst);
+            test.assertTrue(sorted.get(ROUNDS / 2) <= limit, "整地最慢一刻的中位数超过 " + limit + " ms CPU，各遍：" + worst + "，分段：" + parts);
+            test.assertTrue(sorted.getLast() <= 2 * limit, "整地有一刻超过时限的两倍（" + 2 * limit + " ms CPU），各遍：" + worst + "，分段：" + parts);
         });
     }
 

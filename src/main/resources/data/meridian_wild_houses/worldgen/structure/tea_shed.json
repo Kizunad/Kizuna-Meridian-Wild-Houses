@@ -63,5 +63,16 @@
         3
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:tea_shed_short_bench",
+      "pos": [
+        2,
+        1,
+        5
+      ],
+      "facing": "south"
+    }
   ]
 }

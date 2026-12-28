@@ -86,6 +86,7 @@ public final class WildHousesMod implements ModInitializer {
             // 整地要走的类在后台先定义好，主线程开工时不再头一回载类。
             dev.kizuna.meridian.wildhouses.world.ClassWarmup.start();
         });
+        ServerLifecycleEvents.SERVER_STARTED.register(SettlementGroundwork::rehearseLight);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             SettlementGroundwork.clear();
             GrandPart.forgetRead();

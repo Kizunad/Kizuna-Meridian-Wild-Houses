@@ -1,18 +1,29 @@
 package dev.kizuna.meridian.wildhouses.api;
 
+import dev.kizuna.meridian.decor.prop.PropPlacement;
+import dev.kizuna.meridian.decor.prop.Props;
+import dev.kizuna.meridian.wildhouses.layout.HamletLayout;
+import dev.kizuna.meridian.wildhouses.world.GeneratorTerrain;
 import dev.kizuna.meridian.wildhouses.world.HousePiece;
 import dev.kizuna.meridian.wildhouses.world.Neighbours;
+import dev.kizuna.meridian.wildhouses.world.OldGround;
+import dev.kizuna.meridian.wildhouses.world.PathPiece;
 import dev.kizuna.meridian.wildhouses.world.SettlementRegistry;
+import dev.kizuna.meridian.wildhouses.world.SiteStructure;
 import dev.kizuna.meridian.wildhouses.world.TemplatePreload;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -54,6 +65,34 @@ public final class WildWorldgen {
         return piece instanceof HousePiece house ? Optional.of(house.house()) : Optional.empty();
     }
 
+    /** 临水的一间：water 那片不填土，桩子接到水底。origin 的高由 {@link #bankLevel} 量。世界生成线程上可调。 */
+    public static StructurePiece shorePiece(StructureTemplateManager templates, Identifier template, String house,
+                                            BlockPos origin, Rotation rotation, HousePiece.Water water) {
+        return new HousePiece(templates, template, house, origin, rotation, Optional.of(water), 0, false, false, false);
+    }
+
+    /** 贴着当时地表铺的土路，排在屋件后面落；cells 是世界坐标，水上的格子自己跳过。minY、maxY 是一路上最低、最高的地面。 */
+    public static StructurePiece pathPiece(BlockPos center, List<HamletLayout.Cell> cells, int minY, int maxY) {
+        return new PathPiece(center, cells, minY, maxY);
+    }
+
+    /** 候选区块一带还没生成时的地表和水面，按 4×4 格取样。只在 {@code findGenerationPoint} 里用。 */
+    public static HamletLayout.Terrain terrain(Structure.GenerationContext context) {
+        return GeneratorTerrain.of(context);
+    }
+
+    /** 临水的模板（正面朝北、背面是水）摆在这块占地上，y=0 该落在多高；不是真水边、岸太陡或水面不平时为空。 */
+    public static OptionalInt bankLevel(HamletLayout.Terrain terrain, HamletLayout.Placement footprint, Rotation rotation, Vec3i size,
+                                        HousePiece.Water water) {
+        return SiteStructure.bankLevel(terrain, footprint, rotation, size, water);
+    }
+
+    /** 老存档里占地已经有区块生成过的不落，免得长出切半的一座。结构的 {@code findGenerationPoint} 最后过这一道。 */
+    public static Optional<Structure.GenerationStub> keepOffOldGround(Structure.GenerationContext context, Structure structure,
+                                                                      Optional<Structure.GenerationStub> stub) {
+        return OldGround.keepOff(context, structure, stub);
+    }
+
     /** 屋件模板里的坐标换成世界坐标（按屋件的转向和原点）。世界生成线程上可调。 */
     public static BlockPos toWorld(StructurePiece piece, BlockPos local) {
         return house(piece).toWorld(local);
@@ -72,6 +111,25 @@ public final class WildWorldgen {
         return house(piece).markers();
     }
 
+    /**
+     * 照摆件表往模板里摆：只落 chunk 这一块里的格子，跨区块的由各区块分头落，抽签各块抽到的一样。
+     * 在结构的 {@code afterPlace} 里调。世界生成线程上可调。
+     * @param origin 模板原点在世界里的位置
+     */
+    public static void placeProps(WorldGenLevel level, BoundingBox chunk, BlockPos origin, Rotation rotation, List<PropPlacement> props) {
+        if (!props.isEmpty()) {
+            Props.placeAll(level, chunk, origin, rotation, Mirror.NONE, props,
+                    RandomSource.create(level.getSeed() ^ origin.asLong() * 341873128712L));
+        }
+    }
+
+    /** 往一间屋里摆，见 {@link #placeProps(WorldGenLevel, BoundingBox, BlockPos, Rotation, List)}。 */
+    public static void placeProps(WorldGenLevel level, BoundingBox chunk, StructurePiece piece, List<PropPlacement> props) {
+        if (piece.getBoundingBox().intersects(chunk)) {
+            placeProps(level, chunk, house(piece).origin(), house(piece).rotation(), props);
+        }
+    }
+
     /** 结构落地后登记聚落（在结构的 afterPlace 里调；生成线程上会转给主线程）。同一编号只记一次。 */
     public static void recordPlaced(WorldGenLevel level, SettlementSource structure, List<StructurePiece> pieces) {
         SettlementRegistry.recordLater(level, structure, pieces);
@@ -88,6 +146,14 @@ public final class WildWorldgen {
      */
     public static void keepClear(ResourceKey<StructureSet> set, int chunks) {
         Neighbours.keepClear(set, chunks);
+    }
+
+    /**
+     * 这个结构集让着别的聚落：柴家村、饮马驿站、镇选址时不看它，由它自己离它们 {@link #keepClear} 登记的那么远；野外地点照旧避开它。
+     * 后来才添的聚落要登记，不然老存档里本该在的村子和驿站会被它挤走，按它们规划的路也跟着变。模组初始化时调。
+     */
+    public static void giveWay(ResourceKey<StructureSet> set) {
+        Neighbours.giveWay(set);
     }
 
     /**

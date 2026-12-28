@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * 结构起点阶段世界里还没有方块，只能问生成器；按 4×4 格取一次并缓存，一个区块的十六柱一起取（{@link SurfaceNoise}）。
  * 一个候选区块上问过的邻居、群系也记在这里。
  */
-final class GeneratorTerrain implements HamletLayout.Terrain {
+public final class GeneratorTerrain implements HamletLayout.Terrain {
     private static final int GRID = 4;
     /** 粗看群系隔这么远问一处。 */
     private static final int BIOME_STEP = 16;
@@ -40,7 +40,7 @@ final class GeneratorTerrain implements HamletLayout.Terrain {
     /** 一个候选区块要把一组里的地点挨个试过去，量的是同一片地：同一线程上连着问同一个区块就接着用上回量好的。 */
     private static final ThreadLocal<java.lang.ref.SoftReference<GeneratorTerrain>> LAST = new ThreadLocal<>();
 
-    static GeneratorTerrain of(Structure.GenerationContext context) {
+    public static GeneratorTerrain of(Structure.GenerationContext context) {
         var held = LAST.get();
         GeneratorTerrain last = held == null ? null : held.get();
         if (last != null && last.context.randomState() == context.randomState() && last.context.chunkGenerator() == context.chunkGenerator()

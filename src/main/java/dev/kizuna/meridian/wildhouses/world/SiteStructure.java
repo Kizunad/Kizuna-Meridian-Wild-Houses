@@ -3,6 +3,7 @@ package dev.kizuna.meridian.wildhouses.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.kizuna.meridian.decor.prop.PropPlacement;
 import dev.kizuna.meridian.wildhouses.WildHousesMod;
 import dev.kizuna.meridian.wildhouses.api.SiteFrame;
 import dev.kizuna.meridian.wildhouses.api.WildHouse;
@@ -13,6 +14,7 @@ import dev.kizuna.meridian.wildhouses.layout.HamletLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -142,6 +144,20 @@ public final class SiteStructure extends Structure implements WildStructure {
         ).apply(instance, Setting::new));
     }
 
+    /**
+     * 占地要多平、离别处多远；在 JSON 里和其余各项写在同一层。
+     * @param maxSlope         占地上最多高低差几格
+     * @param clearance        离别的聚落几个区块
+     * @param villageClearance 离村子几个区块
+     */
+    public record Room(int maxSlope, int clearance, int villageClearance) {
+        static final MapCodec<Room> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.intRange(0, 32).optionalFieldOf("max_slope", 5).forGetter(Room::maxSlope),
+                Codec.intRange(0, 16).optionalFieldOf("clearance_chunks", 5).forGetter(Room::clearance),
+                Codec.intRange(0, 32).optionalFieldOf("village_clearance_chunks", 7).forGetter(Room::villageClearance)
+        ).apply(instance, Room::new));
+    }
+
     private static final int WOODED = 6;
 
     private static final Codec<SiteHill.Shape> SHAPE = RecordCodecBuilder.create(instance -> instance.group(
@@ -163,9 +179,8 @@ public final class SiteStructure extends Structure implements WildStructure {
             Codec.intRange(0, 64).optionalFieldOf("ground", 0).forGetter(structure -> structure.ground),
             SHAPE.optionalFieldOf("hill").forGetter(structure -> structure.hill),
             SitePart.Joined.CODEC.optionalFieldOf("joined").forGetter(structure -> structure.joined),
-            Codec.intRange(0, 32).optionalFieldOf("max_slope", 5).forGetter(structure -> structure.maxSlope),
-            Codec.intRange(0, 16).optionalFieldOf("clearance_chunks", 5).forGetter(structure -> structure.clearance),
-            Codec.intRange(0, 32).optionalFieldOf("village_clearance_chunks", 7).forGetter(structure -> structure.villageClearance),
+            PropPlacement.CODEC.listOf().optionalFieldOf("props", List.of()).forGetter(structure -> structure.props),
+            Room.CODEC.forGetter(structure -> structure.room),
             Setting.CODEC.optionalFieldOf("setting", Setting.ANY).forGetter(structure -> structure.setting)
     ).apply(instance, SiteStructure::new));
 
@@ -180,15 +195,15 @@ public final class SiteStructure extends Structure implements WildStructure {
     private final int ground;
     private final Optional<SiteHill.Shape> hill;
     private final Optional<SitePart.Joined> joined;
-    private final int maxSlope;
-    private final int clearance;
-    private final int villageClearance;
+    /** 主模板坐标；拼上去的那份的摆件也换算进来了。 */
+    private final List<PropPlacement> props;
+    private final Room room;
     private final Setting setting;
 
     public SiteStructure(StructureSettings settings, Identifier settlement, Identifier template, BlockPos entrance, boolean door,
                          List<WildHouse.Anchor> anchors, Optional<HousePiece.Water> water, Optional<Span> span, Embed embed, int ground,
                          Optional<SiteHill.Shape> hill,
-                         Optional<SitePart.Joined> joined, int maxSlope, int clearance, int villageClearance, Setting setting) {
+                         Optional<SitePart.Joined> joined, List<PropPlacement> props, Room room, Setting setting) {
         super(settings);
         this.settlement = settlement;
         this.template = template;
@@ -201,7 +216,7 @@ public final class SiteStructure extends Structure implements WildStructure {
         this.ground = ground;
         this.hill = hill;
         this.joined = joined;
-        this.maxSlope = maxSlope;
+        this.props = List.copyOf(props);
         if (water.isPresent() != (embed == Embed.SHORE || embed == Embed.SPAN) || span.isPresent() != (embed == Embed.SPAN)
                 || hill.isPresent() != (embed == Embed.CLIFF || embed == Embed.LEDGE || embed == Embed.PEAK || embed == Embed.GORGE)) {
             throw new IllegalArgumentException(template + " 的 embed 是 " + embed.getSerializedName() + "，water、span 或 hill 和它对不上");
@@ -209,8 +224,7 @@ public final class SiteStructure extends Structure implements WildStructure {
         if (joined.isPresent() && embed != Embed.FLAT) {
             throw new IllegalArgumentException(template + " 拼了 " + joined.get().template() + "，只有平地类能拼");
         }
-        this.clearance = clearance;
-        this.villageClearance = villageClearance;
+        this.room = room;
         this.setting = setting;
     }
 
@@ -224,6 +238,10 @@ public final class SiteStructure extends Structure implements WildStructure {
 
     public List<WildHouse.Anchor> anchors() {
         return anchors;
+    }
+
+    List<PropPlacement> props() {
+        return props;
     }
 
     public Embed embed() {
@@ -271,7 +289,7 @@ public final class SiteStructure extends Structure implements WildStructure {
         if (near ? !Neighbours.biomeAtCenter(context) : !Neighbours.biomeAround(context, CLIFF_SPREAD + STEP * STEP)) {
             return Verdict.no("biome");
         }
-        if (!Neighbours.clear(context, this, clearance, villageClearance)) {
+        if (!Neighbours.clear(context, this, room.clearance(), room.villageClearance())) {
             return Verdict.no("clearance");
         }
         Vec3i alone = context.structureTemplateManager().getOrCreate(template).getSize();
@@ -292,7 +310,7 @@ public final class SiteStructure extends Structure implements WildStructure {
         if (best == null) {
             return Verdict.no(hill.isPresent() ? "cliff" : "water");
         }
-        if (best.relief() > maxSlope) {
+        if (best.relief() > room.maxSlope()) {
             return new Verdict(Optional.empty(), "slope", best.relief());
         }
         if (!suits(context, terrain, best.center())) {
@@ -434,7 +452,7 @@ public final class SiteStructure extends Structure implements WildStructure {
             for (int x = -CLIFF_SPREAD; x <= CLIFF_SPREAD; x += STEP) {
                 for (int z = -CLIFF_SPREAD; z <= CLIFF_SPREAD; z += STEP) {
                     Spot spot = face(terrain, at(size, rotation, context.chunkPos().getMiddleBlockX() + x,
-                            context.chunkPos().getMiddleBlockZ() + z), rotation, size, best == null ? maxSlope : best.relief() - 1);
+                            context.chunkPos().getMiddleBlockZ() + z), rotation, size, best == null ? room.maxSlope() : best.relief() - 1);
                     if (spot != null && spot.fits(context, terrain)) {
                         best = spot;
                         if (best.relief() <= FLAT) {
@@ -776,7 +794,7 @@ public final class SiteStructure extends Structure implements WildStructure {
         for (Rotation rotation : Rotation.getShuffled(context.random())) {
             for (int x = -SHORE_SPREAD; x <= SHORE_SPREAD; x += STEP) {
                 for (int z = -SHORE_SPREAD; z <= SHORE_SPREAD; z += STEP) {
-                    Spot spot = bank(terrain, at(size, rotation, midX + x, midZ + z), rotation, size, water);
+                    Spot spot = bank(terrain, at(size, rotation, midX + x, midZ + z), rotation, size, water, ground);
                     if (spot != null && (best == null || spot.relief() < best.relief()) && spot.fits(context, terrain)
                             && !mangrove(terrain, spot)) {
                         best = spot;
@@ -803,8 +821,16 @@ public final class SiteStructure extends Structure implements WildStructure {
         return false;
     }
 
+    /** 临水的模板摆在这块占地上，模板 y=0 该落在多高；不是一处合用的岸时为空。判法和水边的野外地点一样。 */
+    public static OptionalInt bankLevel(HamletLayout.Terrain terrain, HamletLayout.Placement footprint, Rotation rotation, Vec3i size,
+                                        HousePiece.Water water) {
+        Spot spot = bank(terrain, footprint, rotation, size, water, 0);
+        return spot == null ? OptionalInt.empty() : OptionalInt.of(spot.baseY());
+    }
+
     /** 量一处岸：陆地那半（留出靠水的两排给弯弯曲曲的岸线）比水面高出的格数在 {@code bank} 以内，水那半和再往外几格全是同一片水。 */
-    private Spot bank(GeneratorTerrain terrain, HamletLayout.Placement footprint, Rotation rotation, Vec3i size, HousePiece.Water water) {
+    private static Spot bank(HamletLayout.Terrain terrain, HamletLayout.Placement footprint, Rotation rotation, Vec3i size,
+                             HousePiece.Water water, int ground) {
         BlockPos origin = new BlockPos(footprint.originX(), 0, footprint.originZ());
         int shore = water.from().getZ();
         int level = Integer.MIN_VALUE;
@@ -876,6 +902,7 @@ public final class SiteStructure extends Structure implements WildStructure {
                            BoundingBox chunkBB, ChunkPos chunkPos, PiecesContainer pieces) {
         for (StructurePiece piece : pieces.pieces()) {
             if (piece instanceof HousePiece main && PIECE.equals(main.house())) {
+                WildWorldgen.placeProps(level, chunkBB, main, props);
                 WildSites.furnishing(level, new SiteFrame(settlement, main.origin(), main.rotation()), chunkBB);
             }
         }

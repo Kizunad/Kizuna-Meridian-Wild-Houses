@@ -26,5 +26,16 @@
   ],
   "setting": {
     "climate": "thawed"
-  }
+  },
+  "props": [
+    {
+      "id": "meridian_decor:scarecrow",
+      "pos": [
+        9,
+        1,
+        4
+      ],
+      "facing": "north"
+    }
+  ]
 }

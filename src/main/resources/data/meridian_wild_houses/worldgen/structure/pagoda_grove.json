@@ -31,5 +31,25 @@
         1
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:stele_square",
+      "pos": [
+        5,
+        1,
+        2
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:incense_burner_stone",
+      "pos": [
+        6,
+        2,
+        12
+      ],
+      "facing": "north"
+    }
   ]
 }

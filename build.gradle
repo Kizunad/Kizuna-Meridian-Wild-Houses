@@ -17,10 +17,11 @@ java {
 }
 
 dependencies {
-    // 只管结构和世界生成：编译只要原版和 Fabric API；模板里用了陈设仓的方块，运行时硬依赖 meridian_decor。剧情等内容附属反过来调本仓的只读查询。
+    // 只管结构和世界生成：摆件表和摆放入口用陈设仓的，模板里也用了它的方块，硬依赖 meridian_decor。剧情等内容附属反过来调本仓的只读查询。
     minecraft libs.minecraft
     implementation libs.fabric.loader
     implementation libs.fabric.api
+    compileOnly files(kizunaWorkspace.artifact('decor', '', false))
     testImplementation libs.junit4
 }
 

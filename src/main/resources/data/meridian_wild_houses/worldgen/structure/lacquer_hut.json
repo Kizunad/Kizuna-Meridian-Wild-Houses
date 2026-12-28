@@ -111,5 +111,101 @@
         8
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:grinding_block",
+      "pos": [
+        9,
+        1,
+        10
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:rice_jar",
+      "pos": [
+        1,
+        1,
+        11
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:firewood_pile",
+      "pos": [
+        5,
+        1,
+        11
+      ],
+      "facing": "east"
+    },
+    {
+      "id": "meridian_decor:firewood_pile",
+      "pos": [
+        5,
+        1,
+        10
+      ],
+      "facing": "east",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:rope_coil",
+      "pos": [
+        6,
+        1,
+        14
+      ],
+      "facing": "north",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:woven_basket",
+      "pos": [
+        5,
+        1,
+        9
+      ],
+      "facing": "east",
+      "chance": 0.7
+    },
+    {
+      "id": "meridian_decor:straw_sandal_broken",
+      "pos": [
+        3,
+        1,
+        12
+      ],
+      "facing": "west",
+      "chance": 0.6
+    },
+    {
+      "id": "meridian_decor:lacquer_wringing_rack",
+      "pos": [
+        8,
+        1,
+        12
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:lacquer_black_bucket",
+      "pos": [
+        5,
+        1,
+        13
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:lacquer_white_bucket",
+      "pos": [
+        9,
+        1,
+        13
+      ],
+      "facing": "north"
+    }
   ]
 }

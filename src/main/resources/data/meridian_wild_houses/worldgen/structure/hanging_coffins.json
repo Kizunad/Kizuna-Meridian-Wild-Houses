@@ -39,5 +39,34 @@
       13,
       13
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "meridian_decor:coffin_hanging",
+      "pos": [
+        2,
+        3,
+        0
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:coffin_hanging",
+      "pos": [
+        6,
+        6,
+        0
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:coffin_hanging",
+      "pos": [
+        3,
+        10,
+        0
+      ],
+      "facing": "north"
+    }
+  ]
 }

@@ -3,9 +3,11 @@ package dev.kizuna.meridian.wildhouses.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.kizuna.meridian.decor.prop.PropPlacement;
 import dev.kizuna.meridian.wildhouses.WildHousesMod;
 import dev.kizuna.meridian.wildhouses.api.WildHouse;
 import dev.kizuna.meridian.wildhouses.api.WildSettlement;
+import dev.kizuna.meridian.wildhouses.api.WildWorldgen;
 import dev.kizuna.meridian.wildhouses.layout.HamletLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +40,7 @@ public final class StationStructure extends Structure implements WildStructure {
             Identifier.CODEC.fieldOf("settlement").forGetter(structure -> structure.settlement),
             Identifier.CODEC.fieldOf("template").forGetter(structure -> structure.template),
             StationHouseSpec.CODEC.listOf(1, 64).fieldOf("houses").forGetter(structure -> structure.houses),
+            PropPlacement.CODEC.listOf().optionalFieldOf("props", List.of()).forGetter(structure -> structure.props),
             Codec.intRange(0, 32).optionalFieldOf("max_slope", 6).forGetter(structure -> structure.maxSlope),
             Codec.intRange(0, 64).optionalFieldOf("max_water_samples", 0).forGetter(structure -> structure.maxWater),
             Codec.intRange(0, 16).optionalFieldOf("clearance_chunks", 5).forGetter(structure -> structure.clearance),
@@ -48,6 +51,8 @@ public final class StationStructure extends Structure implements WildStructure {
     private final Identifier settlement;
     private final Identifier template;
     private final List<StationHouseSpec> houses;
+    /** 整座模板坐标。 */
+    private final List<PropPlacement> props;
     private final int maxSlope;
     private final int maxWater;
     private final int clearance;
@@ -55,11 +60,12 @@ public final class StationStructure extends Structure implements WildStructure {
     private final Optional<Neighbours.Route> route;
 
     public StationStructure(StructureSettings settings, Identifier settlement, Identifier template, List<StationHouseSpec> houses,
-                            int maxSlope, int maxWater, int clearance, int villageClearance, Optional<Neighbours.Route> route) {
+                            List<PropPlacement> props, int maxSlope, int maxWater, int clearance, int villageClearance, Optional<Neighbours.Route> route) {
         super(settings);
         this.settlement = settlement;
         this.template = template;
         this.houses = List.copyOf(houses);
+        this.props = List.copyOf(props);
         this.maxSlope = maxSlope;
         this.maxWater = maxWater;
         this.clearance = clearance;
@@ -77,6 +83,10 @@ public final class StationStructure extends Structure implements WildStructure {
 
     public List<StationHouseSpec> houses() {
         return houses;
+    }
+
+    List<PropPlacement> props() {
+        return props;
     }
 
     @Override
@@ -168,6 +178,11 @@ public final class StationStructure extends Structure implements WildStructure {
     @Override
     public void afterPlace(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
                            BoundingBox chunkBB, ChunkPos chunkPos, PiecesContainer pieces) {
+        for (StructurePiece piece : pieces.pieces()) {
+            if (piece instanceof HousePiece station && PIECE.equals(station.house())) {
+                WildWorldgen.placeProps(level, chunkBB, station, props);
+            }
+        }
         SettlementRegistry.recordLater(level, this, pieces.pieces());
     }
 

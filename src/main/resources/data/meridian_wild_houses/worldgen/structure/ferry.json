@@ -93,5 +93,25 @@
       0,
       1
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "meridian_decor:ferry_log_stool",
+      "pos": [
+        8,
+        1,
+        2
+      ],
+      "facing": "south"
+    },
+    {
+      "id": "meridian_decor:boat_hull_ribs",
+      "pos": [
+        11,
+        1,
+        5
+      ],
+      "facing": "east"
+    }
+  ]
 }

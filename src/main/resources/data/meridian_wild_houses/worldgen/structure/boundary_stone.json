@@ -23,5 +23,16 @@
         1
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:boundary_stone",
+      "pos": [
+        1,
+        1,
+        1
+      ],
+      "facing": "north"
+    }
   ]
 }

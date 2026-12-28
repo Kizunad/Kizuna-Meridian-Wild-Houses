@@ -48,5 +48,16 @@
         1
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:idol_sea_goddess",
+      "pos": [
+        15,
+        5,
+        37
+      ],
+      "facing": "north"
+    }
   ]
 }

@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.kizuna.meridian.wildhouses.WildHousesMod;
 import dev.kizuna.meridian.wildhouses.api.WildHouse;
 import dev.kizuna.meridian.wildhouses.api.WildSettlement;
+import dev.kizuna.meridian.wildhouses.api.WildWorldgen;
 import dev.kizuna.meridian.wildhouses.layout.HamletLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -162,6 +163,11 @@ public final class HamletStructure extends Structure implements WildStructure {
     @Override
     public void afterPlace(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
                            BoundingBox chunkBB, ChunkPos chunkPos, PiecesContainer pieces) {
+        for (StructurePiece piece : pieces.pieces()) {
+            if (piece instanceof HousePiece house && byId.containsKey(house.house())) {
+                WildWorldgen.placeProps(level, chunkBB, house, byId.get(house.house()).props());
+            }
+        }
         SettlementRegistry.recordLater(level, this, pieces.pieces());
     }
 

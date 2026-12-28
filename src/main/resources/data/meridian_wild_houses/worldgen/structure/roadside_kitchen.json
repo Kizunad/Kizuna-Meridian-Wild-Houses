@@ -63,5 +63,25 @@
         2
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:stove_wok",
+      "pos": [
+        3,
+        1,
+        6
+      ],
+      "facing": "north"
+    },
+    {
+      "id": "meridian_decor:stove_wok",
+      "pos": [
+        5,
+        1,
+        6
+      ],
+      "facing": "north"
+    }
   ]
 }

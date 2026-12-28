@@ -70,6 +70,11 @@ public final class SettlementGroundwork {
     private static final String[] MARK_NAMES = new String[32];
     private static final long[] MARK_NANOS = new long[MARK_NAMES.length];
     private static int marks;
+    /** 清零以来最慢那一刻的分段和采样栈，测试报红时附上；同样只存数。 */
+    private static final String[] WORST_NAMES = new String[MARK_NAMES.length];
+    private static final long[] WORST_NANOS = new long[MARK_NAMES.length];
+    private static int worstMarks;
+    private static String worstStacks = "";
     /** 开服后头一座聚落开工的那一刻记过账没有：现载类全落在这一刻，每次开服记一行。 */
     private static boolean opened;
 
@@ -84,10 +89,10 @@ public final class SettlementGroundwork {
         }
     }
 
-    private static String marked() {
+    private static String marked(String[] names, long[] nanos, int count) {
         StringBuilder text = new StringBuilder();
-        for (int i = 0; i < marks; i++) {
-            text.append(MARK_NAMES[i]).append(' ').append(String.format("%.2f", MARK_NANOS[i] / 1e6)).append(" ms；");
+        for (int i = 0; i < count; i++) {
+            text.append(names[i]).append(' ').append(String.format("%.2f", nanos[i] / 1e6)).append(" ms；");
         }
         return text.toString();
     }
@@ -133,6 +138,13 @@ public final class SettlementGroundwork {
         left.clear(0);
     }
 
+    /**
+     * 开服完、还没人进来时在主线程走一遍补光：原版等光照的那几个 lambda 头一回走到才现造，一次要三四毫秒，
+     * 不先走就落在头一座聚落整完的那一刻。这时没有玩家，什么也不会发出去。
+     */
+    public static void rehearseLight(MinecraftServer server) {
+        new Relight(server.overworld(), new ChunkPos(0, 0)).afterLight(server);
+    }
 
     private SettlementGroundwork() {}
 
@@ -220,7 +232,7 @@ public final class SettlementGroundwork {
         while (!UNLIT.isEmpty() && System.nanoTime() < deadline) {
             Relight next = UNLIT.removeFirst();
             if (has(next.level, next.pos.getMinBlockX(), next.pos.getMinBlockZ())) {
-                next.level.getChunkSource().getLightEngine().waitForPendingTasks(next.pos.x(), next.pos.z()).thenRunAsync(next, server);
+                next.afterLight(server);
             }
             mark("补光");
         }
@@ -235,10 +247,16 @@ public final class SettlementGroundwork {
             // 开发环境另附主线程调用栈采样，直接指到慢在哪个调用上。
             mark("其余");
             LOGGER.warn("整地一刻超时：用了 {} ms CPU（墙钟 {} ms）；分段：{}{}", String.format("%.2f", usedCpu / 1e6),
-                    String.format("%.2f", used / 1e6), marked(), stacks.isEmpty() ? "" : "\n" + stacks);
+                    String.format("%.2f", used / 1e6), marked(MARK_NAMES, MARK_NANOS, marks), stacks.isEmpty() ? "" : "\n" + stacks);
         }
         worstNanos = Math.max(worstNanos, used);
-        worstCpuNanos = Math.max(worstCpuNanos, usedCpu);
+        if (usedCpu > worstCpuNanos) {
+            worstCpuNanos = usedCpu;
+            System.arraycopy(MARK_NAMES, 0, WORST_NAMES, 0, marks);
+            System.arraycopy(MARK_NANOS, 0, WORST_NANOS, 0, marks);
+            worstMarks = marks;
+            worstStacks = stacks;
+        }
         totalNanos += used;
         ticks++;
     }
@@ -292,7 +310,14 @@ public final class SettlementGroundwork {
         return new Stats(ticks, worstNanos / 1e6, worstCpuNanos / 1e6, totalNanos / 1e6);
     }
 
+    /** 测试用：清零以来最慢那一刻里半毫秒以上的各段，采到了调用栈的附上。 */
+    public static String worstParts() {
+        return marked(WORST_NAMES, WORST_NANOS, worstMarks) + (worstStacks.isEmpty() ? "" : "\n" + worstStacks);
+    }
+
     public static void resetStats() {
+        worstMarks = 0;
+        worstStacks = "";
         ticks = 0;
         worstNanos = 0;
         worstCpuNanos = 0;
@@ -378,6 +403,11 @@ public final class SettlementGroundwork {
      * 可那些改动已经在区块里了，客户端不会再算，削低的地就一直是黑的。
      */
     private record Relight(ServerLevel level, ChunkPos pos) implements Runnable {
+        /** 等光照线程把这个区块算完，再回主线程补发。 */
+        void afterLight(MinecraftServer server) {
+            level.getChunkSource().getLightEngine().waitForPendingTasks(pos.x(), pos.z()).thenRunAsync(this, server);
+        }
+
         @Override
         public void run() {
             if (!has(level, pos.getMinBlockX(), pos.getMinBlockZ())) {

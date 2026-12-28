@@ -39,5 +39,16 @@
         6
       ]
     }
+  ],
+  "props": [
+    {
+      "id": "meridian_decor:chopping_block",
+      "pos": [
+        1,
+        1,
+        1
+      ],
+      "facing": "north"
+    }
   ]
 }

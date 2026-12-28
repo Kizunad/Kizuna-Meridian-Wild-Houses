@@ -141,7 +141,7 @@
       33,
       33,
       3,
-      4,
+      3,
       29,
       29,
       28,
@@ -165,5 +165,16 @@
       21,
       22
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "meridian_decor:broken_sword_cliff",
+      "pos": [
+        16,
+        4,
+        36
+      ],
+      "facing": "north"
+    }
+  ]
 }
